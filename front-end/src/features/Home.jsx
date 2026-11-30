@@ -71,7 +71,7 @@ function Home({
             ))}
           </div>
           <button
-            className="add-repository"
+            className="outline"
             onClick={() => setPage("add-repository")}
           >
             + Add Repository
