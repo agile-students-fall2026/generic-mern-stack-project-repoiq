@@ -28,6 +28,7 @@ function Signup({ setPage, setUser, setRepositories }) {
     const data = await response.json();
 
     if (data.success) {
+      setRepositories([]);
       setUser(data.user);
       setPage("home");
     } else {
@@ -45,6 +46,7 @@ function Signup({ setPage, setUser, setRepositories }) {
         return;
       }
 
+      setRepositories([]);
       setUser(data.user);
       setPage("home");
     } catch {
