@@ -1,7 +1,6 @@
 import NavBar from "./NavBar.jsx";
 import EmptyState from "./EmptyState.jsx";
 import repoLogo from "../assets/repo-logo.png";
-import userIcon from "../assets/user-icon.png";
 import { CodeXml } from "lucide-react";
 import { User } from "lucide-react";
 
