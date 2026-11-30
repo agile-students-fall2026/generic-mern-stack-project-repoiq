@@ -17,29 +17,7 @@ app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 
 const progressById = new Map();
 
-const repositories = [
-  {
-    id: 1,
-    name: "repoiq",
-    language: "JavaScript",
-    updated: "2 days ago",
-    status: "Completed",
-  },
-  {
-    id: 2,
-    name: "portfolio",
-    language: "Python",
-    updated: "1 week ago",
-    status: "In Progress",
-  },
-  {
-    id: 3,
-    name: "machine-learning",
-    language: "Python",
-    updated: "3 weeks ago",
-    status: "Not Started",
-  },
-];
+const repositories = [];
 
 app.get("/api/repositories", (req, res) => {
   res.json(repositories);
