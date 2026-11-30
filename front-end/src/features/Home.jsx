@@ -49,34 +49,36 @@ function Home({
       {visibleRepositories.length === 0 ? (
         <EmptyState setPage={setPage} />
       ) : (
-        <div className="repository-list">
-          {visibleRepositories.map((repo) => (
-            <div
-              className="repository list-item"
-              key={repo.id}
-              onClick={() => {
-                setSelectedRepo(repo);
-                setRepoBack("home");
-                setPage("repository-details");
-              }}
-            >
-              <CodeXml size={28} className="repo-icon" />
-              <div>
-                <h4>{repo.name}</h4>
-                <p className="small">
-                  updated {repo.updated} · {repo.language}
-                </p>
+        <>
+          <div className="repository-list">
+            {visibleRepositories.map((repo) => (
+              <div
+                className="repository list-item"
+                key={repo.id}
+                onClick={() => {
+                  setSelectedRepo(repo);
+                  setRepoBack("home");
+                  setPage("repository-details");
+                }}
+              >
+                <CodeXml size={28} className="repo-icon" />
+                <div>
+                  <h4>{repo.name}</h4>
+                  <p className="small">
+                    updated {repo.updated} · {repo.language}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+          <button
+            className="add-repository"
+            onClick={() => setPage("add-repository")}
+          >
+            + Add Repository
+          </button>
+        </>
       )}
-      <button
-        className="add-repository"
-        onClick={() => setPage("add-repository")}
-      >
-        + Add Repository
-      </button>
       <NavBar setPage={setPage} />
     </div>
   );
