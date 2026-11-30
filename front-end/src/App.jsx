@@ -216,7 +216,7 @@ function App() {
     return <Login setPage={setPage} setUser={setUser} />;
   }
   if (page === "signup") {
-    return <Signup setPage={setPage} setUser={setUser} />;
+    return <Signup setPage={setPage} setUser={setUser} setRepositories={setRepositories}/>;
   }
   if (page === "home") {
     return (
