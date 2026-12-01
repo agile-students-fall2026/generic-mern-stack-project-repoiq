@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyRound, Lock, Mail, User } from "lucide-react";
 import BackButton from "./BackButton.jsx";
-function Signup({ setPage, setUser }) {
+function Signup({ setPage, setUser, setRepositories }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,6 +28,7 @@ function Signup({ setPage, setUser }) {
     const data = await response.json();
 
     if (data.success) {
+      setRepositories([]);
       setUser(data.user);
       setPage("home");
     } else {
@@ -45,6 +46,7 @@ function Signup({ setPage, setUser }) {
         return;
       }
 
+      setRepositories([]);
       setUser(data.user);
       setPage("home");
     } catch {
