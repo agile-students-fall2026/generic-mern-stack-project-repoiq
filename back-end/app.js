@@ -9,6 +9,7 @@ const filePath = require("path");
 const mapData = require("./data/mapData");
 const analysesByRepoId = new Map();
 const mockUsers = new Map();
+const securityAnswers = new Map();
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
@@ -16,29 +17,7 @@ app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 
 const progressById = new Map();
 
-const repositories = [
-  {
-    id: 1,
-    name: "repoiq",
-    language: "JavaScript",
-    updated: "2 days ago",
-    status: "Completed",
-  },
-  {
-    id: 2,
-    name: "portfolio",
-    language: "Python",
-    updated: "1 week ago",
-    status: "In Progress",
-  },
-  {
-    id: 3,
-    name: "machine-learning",
-    language: "Python",
-    updated: "3 weeks ago",
-    status: "Not Started",
-  },
-];
+const repositories = [];
 
 app.get("/api/repositories", (req, res) => {
   res.json(repositories);
@@ -526,15 +505,16 @@ app.get("/api/repositories/:id/analysis", (req, res) => {
 });
 
 app.post("/api/signup", (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, securityAnswer } = req.body;
 
-  if (!name || !email || !password) {
+  if (!name || !email || !password || !securityAnswer) {
     return res.status(400).json({
       success: false,
       message: "Please fill in all fields.",
     });
   }
   mockUsers.set(email.toLowerCase(), name);
+  securityAnswers.set(email.toLowerCase(), securityAnswer.trim().toLowerCase());
   res.status(201).json({
     success: true,
     message: "Account created.",
@@ -542,19 +522,28 @@ app.post("/api/signup", (req, res) => {
   });
 });
 
-app.post("/api/forgot-password", (req, res) => {
-  const { email } = req.body;
+app.post("/api/reset-password", (req, res) => {
+  const { email, securityAnswer, newPassword } = req.body;
 
-  if (!email) {
+  if (!email || !securityAnswer || !newPassword) {
     return res.status(400).json({
       success: false,
-      message: "Please enter your email.",
+      message: "Please fill in all fields.",
+    });
+  }
+
+  const savedAnswer = securityAnswers.get(email.toLowerCase());
+
+  if (savedAnswer !== securityAnswer.trim().toLowerCase()) {
+    return res.status(400).json({
+      success: false,
+      message: "The email or answer is incorrect.",
     });
   }
 
   res.json({
     success: true,
-    message: "A password reset link has been sent to your email.",
+    message: "Your password has been reset. You can now log in.",
   });
 });
 
