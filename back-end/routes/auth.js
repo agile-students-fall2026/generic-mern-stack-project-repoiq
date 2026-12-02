@@ -48,4 +48,25 @@ router.post("/signup", async (req, res) => {
     }
 })
 
+router.post("/login", async (req, res) => {
+    try {
+        const { email, password } = req.body
+
+        if (!email || !password) {
+            return res.status(400).json({ error: "Email and password are required" })
+        }
+
+        const user = await User.findOne({ email: email.toLowerCase() })
+        const validPassword = user && await bcrypt.compare(password, user.passwordHash)
+
+        if (!validPassword) {
+            return res.status(401).json({ error: "Invalid email or password" })
+        }
+
+        res.status(501).json({ error: "Login token not implemented yet" })
+    } catch (err) {
+        res.status(500).json({ error: "Login failed" })
+    }
+})
+
 module.exports = router
