@@ -44,6 +44,10 @@ router.post("/signup", async (req, res) => {
             }
         })
     } catch (err) {
+        if (err.code === 11000) {
+            return res.status(409).json({ error: "Email already registered" })
+        }
+
         res.status(500).json({ error: "Signup failed" })
     }
 })
