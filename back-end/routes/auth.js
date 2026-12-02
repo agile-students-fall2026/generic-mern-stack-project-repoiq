@@ -63,7 +63,21 @@ router.post("/login", async (req, res) => {
             return res.status(401).json({ error: "Invalid email or password" })
         }
 
-        res.status(501).json({ error: "Login token not implemented yet" })
+        const token = jwt.sign(
+            { userId: user._id.toString() },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        )
+
+        res.json({
+            message: "Login successful",
+            token,
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        })
     } catch (err) {
         res.status(500).json({ error: "Login failed" })
     }
