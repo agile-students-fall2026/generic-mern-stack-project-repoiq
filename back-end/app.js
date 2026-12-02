@@ -10,9 +10,9 @@ const mapData = require("./data/mapData");
 const analysesByRepoId = new Map();
 const mockUsers = new Map();
 const securityAnswers = new Map();
-const User = require("back-end/models/User");
-const Repository = require("back-end/models/Repository");
-const Analysis = require("back-end/models/Analysis");
+const User = require("./models/User")
+const Repository = require("./models/Repository");
+const Analysis = require("./models/Analysis");
 const authRoutes = require("./routes/auth")
 app.use(express.json());
 app.use(cors());
