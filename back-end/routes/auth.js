@@ -29,9 +29,14 @@ router.post("/signup", async (req, res) => {
             passwordHash,
             securityAnswerHash
         })
-
+        const token = jwt.sign(
+            { userId: user._id.toString() },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        )
         res.status(201).json({
             message: "Signup successful",
+            token,
             user: {
                 id: user._id,
                 username: user.username,
