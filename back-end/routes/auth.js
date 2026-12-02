@@ -19,7 +19,25 @@ router.post("/signup", async (req, res) => {
             return res.status(409).json({ error: "Email already registered" })
         }
 
-        res.status(501).json({ error: "Signup not implemented yet" })
+        const passwordHash = await bcrypt.hash(password, 12)
+        const securityAnswerHash = await bcrypt.hash(securityAnswer, 12)
+
+        const user = await User.create({
+            name,
+            username,
+            email: email.toLowerCase(),
+            passwordHash,
+            securityAnswerHash
+        })
+
+        res.status(201).json({
+            message: "Signup successful",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        })
     } catch (err) {
         res.status(500).json({ error: "Signup failed" })
     }
