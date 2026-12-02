@@ -20,11 +20,11 @@ const userSchema = new mongoose.Schema({
   },
   username: {
     type: String,
-    required: true,
+    default: "",
   },
   bio: {
     type: String,
-    required: true,
+    default: "",
   },
 });
 module.exports = mongoose.model("User", userSchema);

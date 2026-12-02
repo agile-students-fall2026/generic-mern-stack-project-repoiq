@@ -1,9 +1,8 @@
 const mongoose = require("mongoose");
 const repositorySchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
+  id: {
+    type: Number,
+    default: Date.now,
   },
   name: {
     type: String,
@@ -16,6 +15,10 @@ const repositorySchema = new mongoose.Schema({
   language: {
     type: String,
     default: "Unknown",
+  },
+  updated: {
+    type: String,
+    default: "Just now",
   },
   status: {
     type: String,
