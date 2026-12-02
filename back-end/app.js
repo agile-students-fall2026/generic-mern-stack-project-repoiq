@@ -13,6 +13,7 @@ const securityAnswers = new Map();
 const User = require("back-end/models/User");
 const Repository = require("back-end/models/Repository");
 const Analysis = require("back-end/models/Analysis");
+const authRoutes = require("./routes/auth")
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
@@ -596,4 +597,5 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
+app.use("/api/auth", authRoutes)
 module.exports = app;
