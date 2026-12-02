@@ -10,6 +10,7 @@ const mapData = require("./data/mapData");
 const analysesByRepoId = new Map();
 const mockUsers = new Map();
 const securityAnswers = new Map();
+const { body, validationResult } = require("express-validator");
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
@@ -474,25 +475,32 @@ app.get("/api/map", (req, res) => {
   res.json(mapData);
 });
 
-app.post("/api/login", (req, res) => {
-  const { email, password } = req.body;
+app.post(
+  "/api/login",
+  [
+    body("email").isString().bail().trim().isEmail(),
+    body("password").isString().bail().notEmpty(),
+  ],
+  (req, res) => {
+    if (!validationResult(req).isEmpty()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email and your password.",
+      });
+    }
 
-  if (!email || !password) {
-    return res.status(400).json({
-      success: false,
-      message: "Please enter your email and password.",
+    const { email, password } = req.body;
+
+    res.json({
+      success: true,
+      message: "Logged in.",
+      user: {
+        name: mockUsers.get(email.toLowerCase()) || email.split("@")[0],
+        email: email,
+      },
     });
-  }
-
-  res.json({
-    success: true,
-    message: "Logged in.",
-    user: {
-      name: mockUsers.get(email.toLowerCase()) || email.split("@")[0],
-      email: email,
-    },
-  });
-});
+  },
+);
 
 app.get("/api/repositories/:id/analysis", (req, res) => {
   const analysis = analysesByRepoId.get(Number(req.params.id));
