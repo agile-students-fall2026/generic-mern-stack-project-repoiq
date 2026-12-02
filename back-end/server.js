@@ -1,15 +1,30 @@
-const server = require("./app")
+const server = require("./app");
+require("dotenv").config();
+const mongoose = require("mongoose");
+const app = require("./app");
 
-const port = 3000
+const port = process.env.PORT || 3000;
 
-const listener = server.listen(port, function () {
-    console.log(`Server running on port ${port}`)
-})
+async function startServer() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log("Connected to Mongodb");
+
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  } catch (error) {
+    console.error("Error:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
 
 const close = () => {
-    listener.close()
-}
+  listener.close();
+};
 
 module.exports = {
-    close: close,
-}
+  close: close,
+};
