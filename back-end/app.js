@@ -458,18 +458,24 @@ app.post("/api/repositories/analyze", async (req, res) => {
   }
 
   if (res.destroyed) return;
-  let repo = repositories.find((item) => item.url === data.html_url);
+  const repo = await Repository.findOneAndUpdate(
+    { url: data.html_url },
+    {
+      $set: {
+        name: data.name,
+        language: data.language || "Unknown",
+        updated: "Just now",
+        status: "Completed",
+      },
+    },
+    {
+      upsert: true,
+      new: true,
+      runValidators: true,
+      projection: { _id: 0, __v: 0 },
+    },
+  ).lean();
 
-  if (!repo) {
-    repo = { id: Date.now() };
-    repositories.push(repo);
-  }
-
-  repo.name = data.name;
-  repo.url = data.html_url;
-  repo.language = data.language || "Unknown";
-  repo.updated = "Just now";
-  repo.status = "Completed";
   progress.step = 4;
 
   const analysis = {
