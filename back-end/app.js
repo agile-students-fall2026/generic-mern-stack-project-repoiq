@@ -16,6 +16,7 @@ const Analysis = require("./models/Analysis");
 const AnalysisProgress = require("./models/AnalysisProgress");
 const authRoutes = require("./routes/auth");
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
@@ -583,7 +584,7 @@ app.post("/api/signup", (req, res) => {
   });
 });
 
-app.post("/api/reset-password", (req, res) => {
+app.post("/api/reset-password", async (req, res) => {
   const { email, securityAnswer, newPassword } = req.body;
 
   if (!email || !securityAnswer || !newPassword) {
@@ -592,20 +593,25 @@ app.post("/api/reset-password", (req, res) => {
       message: "Please fill in all fields.",
     });
   }
+  
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  const answer = securityAnswer.trim().toLowerCase();
 
-  const savedAnswer = securityAnswers.get(email.toLowerCase());
-
-  if (savedAnswer !== securityAnswer.trim().toLowerCase()) {
+  if (!user || !(await bcrypt.compare(answer, user.securityAnswerHash))) {
     return res.status(400).json({
       success: false,
       message: "The email or answer is incorrect.",
     });
   }
 
-  res.json({
+  user.passwordHash = await bcrypt.hash(newPassword, 12);
+  await user.save();
+
+  return res.json({
     success: true,
     message: "Your password has been reset. You can now log in.",
   });
+
 });
 
 app.post("/api/auth/github", (req, res) => {
