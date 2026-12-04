@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { authFetch } from "../api.js";
 import "./Profile.css";
 import BackButton from "./BackButton.jsx";
 
@@ -6,7 +7,7 @@ function Profile({ setPage, user, onLogout }) {
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
-    fetch("/api/profile")
+    authFetch("/api/profile")
       .then((response) => {
         if (!response.ok) throw new Error("Could not load profile");
         return response.json();

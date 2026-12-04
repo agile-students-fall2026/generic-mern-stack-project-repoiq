@@ -16,5 +16,11 @@ const analysisSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+    index: true,
+  },
 });
 module.exports = mongoose.model("Analysis", analysisSchema);

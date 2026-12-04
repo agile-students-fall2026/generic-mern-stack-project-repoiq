@@ -24,5 +24,11 @@ const repositorySchema = new mongoose.Schema({
     type: String,
     default: "Pending",
   },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+    index: true,
+  },
 });
 module.exports = mongoose.model("Repository", repositorySchema);

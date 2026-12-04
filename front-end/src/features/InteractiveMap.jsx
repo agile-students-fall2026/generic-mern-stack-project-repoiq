@@ -3,8 +3,15 @@ import BackButton from "./BackButton.jsx";
 import NavBar from "./NavBar.jsx";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import "./InteractiveMap.css";
+import { authFetch } from "../api.js";
 
-function InteractiveMap({ setPage, selectedRepo, analysis, highlightedResult, onViewComponent }) {
+function InteractiveMap({
+  setPage,
+  selectedRepo,
+  analysis,
+  highlightedResult,
+  onViewComponent,
+}) {
   const [zoom, setZoom] = useState(1);
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
@@ -19,7 +26,7 @@ function InteractiveMap({ setPage, selectedRepo, analysis, highlightedResult, on
 
   useEffect(() => {
     async function loadMap() {
-      const response = await fetch("/api/map");
+      const response = await authFetch("/api/map");
       const data = await response.json();
 
       setRepository(data.repository);
@@ -29,7 +36,9 @@ function InteractiveMap({ setPage, selectedRepo, analysis, highlightedResult, on
       setSelectedRepository(data.repository.name);
     }
 
-    loadMap();
+    loadMap().catch((error) => {
+      if (error.name !== "AbortError") console.error(error);
+    });
   }, []);
 
   const colors = {
@@ -85,15 +94,15 @@ function InteractiveMap({ setPage, selectedRepo, analysis, highlightedResult, on
     if (!highlightedResult) return;
 
     const node = repoNodes.find((item) => item.id === highlightedResult.id);
-      if (!node) return;
+    if (!node) return;
 
-      const newZoom = 1.2;
+    const newZoom = 1.2;
 
-      setNodeType("All");
-      setSelected(node);
-      setZoom(newZoom);
-      setX(newZoom * (175 - node.x));
-      setY(newZoom * (225 - node.y));
+    setNodeType("All");
+    setSelected(node);
+    setZoom(newZoom);
+    setX(newZoom * (175 - node.x));
+    setY(newZoom * (225 - node.y));
   }, [highlightedResult, analysis]);
 
   repoNodes = repoNodes.filter(

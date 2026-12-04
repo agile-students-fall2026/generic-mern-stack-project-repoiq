@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { authFetch } from "./api.js";
 import AnalysisProgress from "./features/AnalysisProgress.jsx";
 import AnalysisComplete from "./features/AnalysisComplete.jsx";
 import InteractiveMap from "./features/InteractiveMap.jsx";
@@ -19,8 +20,13 @@ import ForgotPassword from "./features/ForgotPassword.jsx";
 
 function App() {
   const [user, setUser] = useState(() => {
-    const savedUser = sessionStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
+    const token = sessionStorage.getItem("token");
+    if (!token || token === "undefined" || token === "null") return null;
+    try {
+      return JSON.parse(sessionStorage.getItem("user"));
+    } catch {
+      return null;
+    }
   });
   const [repositories, setRepositories] = useState([]);
   const [selectedResult, setSelectedResult] = useState(null);
@@ -36,9 +42,7 @@ function App() {
   const [selectedComponent, setSelectedComponent] = useState({});
   const activeAnalysis =
     analysis?.repository?.id === selectedRepo?.id ? analysis : null;
-  const [page, setPage] = useState(() =>
-    sessionStorage.getItem("user") ? "home" : "welcome",
-  );
+  const [page, setPage] = useState(() => (user ? "home" : "welcome"));
 
   useEffect(() => {
     if (user) {
@@ -49,16 +53,44 @@ function App() {
   }, [user]);
 
   function handleLogout() {
+    stopAnalysis();
+
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("selectedRepoId");
+
     setUser(null);
+    setRepositories([]);
+    setSelectedRepo(null);
+    setAnalysis(null);
+    setSelectedResult(null);
+    setSelectedComponent({});
+    setRemovedRepos([]);
+    setRepoSearch("");
+    setAnalysisUrl("");
+    setAnalysisError("");
+    setStep(0);
     setPage("welcome");
   }
+  useEffect(() => {
+    function onSessionExpired() {
+      handleLogout();
+      setPage("login");
+    }
+
+    window.addEventListener("session-expired", onSessionExpired);
+
+    return () => {
+      window.removeEventListener("session-expired", onSessionExpired);
+    };
+  });
 
   function removeRepository(name) {
     setRemovedRepos((prev) => [...prev, name]);
   }
   async function removeCompletedRepository(id) {
     try {
-      const response = await fetch(`/api/repositories/${id}`, {
+      const response = await authFetch(`/api/repositories/${id}`, {
         method: "DELETE",
       });
 
@@ -68,7 +100,9 @@ function App() {
       setSelectedRepo(null);
       setAnalysis(null);
       setPage("home");
-    } catch {
+    } catch (error) {
+      if (error.name === "AbortError") return;
+
       window.alert("Couldn't remove the repository. Please try again.");
     }
   }
@@ -114,9 +148,12 @@ function App() {
 
     run.timer = setInterval(async function () {
       try {
-        const response = await fetch(`/api/analysis-progress/${progressId}`, {
-          signal,
-        });
+        const response = await authFetch(
+          `/api/analysis-progress/${progressId}`,
+          {
+            signal,
+          },
+        );
 
         if (response.ok) {
           const data = await response.json();
@@ -128,7 +165,7 @@ function App() {
       } catch (error) {}
     }, 500);
     try {
-      const response = await fetch("/api/repositories/analyze", {
+      const response = await authFetch("/api/repositories/analyze", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -164,11 +201,22 @@ function App() {
     }
   }
   useEffect(() => {
-    fetch("/api/repositories")
-      .then((res) => res.json())
+    if (!user || !sessionStorage.getItem("token")) return;
+
+    const controller = new AbortController();
+
+    authFetch("/api/repositories", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load repositories");
+        return res.json();
+      })
       .then((data) => setRepositories(data))
-      .catch((error) => console.error(error));
-  }, []);
+      .catch((error) => {
+        if (error.name !== "AbortError") console.error(error);
+      });
+
+    return () => controller.abort();
+  }, [user]);
 
   const selectedRepoId = selectedRepo?.id;
 
@@ -182,7 +230,7 @@ function App() {
     const controller = new AbortController();
 
     async function loadAnalysis() {
-      const response = await fetch(
+      const response = await authFetch(
         `/api/repositories/${selectedRepoId}/analysis`,
         { signal: controller.signal },
       );
@@ -216,7 +264,13 @@ function App() {
     return <Login setPage={setPage} setUser={setUser} />;
   }
   if (page === "signup") {
-    return <Signup setPage={setPage} setUser={setUser} setRepositories={setRepositories}/>;
+    return (
+      <Signup
+        setPage={setPage}
+        setUser={setUser}
+        setRepositories={setRepositories}
+      />
+    );
   }
   if (page === "home") {
     return (
