@@ -87,13 +87,14 @@ app.post("/api/repositories", async (req, res) => {
     status: repo.status
   });
 });
-app.get("/api/analysis-progress/:id", (req, res) => {
-  const progress = progressById.get(req.params.id);
 
-  if (!progress) {
-    return res.status(404).json({});
-  }
+app.get("/api/analysis-progress/:id", async (req, res) => {
+  const progress = await AnalysisProgress.findOne(
+    { _id: req.params.id, expiresAt: { $gt: new Date() } },
+    { _id: 0, step: 1},
+  ).lean()
 
+  if (!progress) return res.status(404).json({});
   res.json(progress);
 });
 
@@ -103,26 +104,31 @@ app.post("/api/repositories/analyze", async (req, res) => {
     return res.status(400).json({ error: "Invalid GitHub URL" });
   }
 
-  const progress = { step: 0 };
-  const progressId = req.body.progressId;
+  const { progressId } = req.body;
+
+  if (progressId !== undefined && typeof progressId !== "string") {
+    return res.status(400).json({ error: "Invalid progress ID" });
+  }
 
   if (progressId) {
-    progressById.set(progressId, progress);
-
-    res.once("close", () => {
-      setTimeout(() => {
-        progressById.delete(progressId);
-      }, 60000).unref();
+    await AnalysisProgress.create({
+      _id: progressId,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
   }
 
-  const parts = url.split("/");
+  async function setStep(step) {
+    if (progressId) {
+      await AnalysisProgress.updateOne({ _id: progressId }, { $set: { step } });
+    }
+  }
+
   const owner = parts[3];
   const name = parts[4];
 
   if (process.env.REPOIQ_LIVE_GITHUB !== "1") {
     for (let step = 0; step <= 4; step++) {
-      progress.step = step;
+      await setStep(step);
       await wait(750);
       if (res.destroyed) return;
     }
@@ -278,7 +284,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
         item.path.endsWith(".mjs") ||
         item.path.endsWith(".cjs")),
   );
-  progress.step = 1;
+  await setStep(1);
   for (const file of sourceFiles) {
     if (res.destroyed) return;
     const response = await fetch(file.url);
@@ -356,7 +362,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
       node.parseError = "Could not read functions in this file";
     }
   }
-  progress.step = 2;
+  await setStep(2);
   const fileNodes = nodes.filter((node) => node.type === "File");
 
   for (const file of fileNodes) {
@@ -460,7 +466,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
       }
     }
   }
-  progress.step = 3;
+  await setStep(3);
   let functionCount = 0;
 
   for (const node of nodes) {
@@ -487,7 +493,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
     },
   ).lean();
 
-  progress.step = 4;
+  await setStep(4);
 
   const analysis = {
     repository: {
