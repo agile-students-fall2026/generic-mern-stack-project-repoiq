@@ -29,8 +29,9 @@ function authFetch(url, options = {}) {
 
 function App() {
   const [user, setUser] = useState(() => {
+    const token = sessionStorage.getItem("token");
     const savedUser = sessionStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
+    return token && savedUser ? JSON.parse(savedUser) : null;
   });
   const [repositories, setRepositories] = useState([]);
   const [selectedResult, setSelectedResult] = useState(null);
@@ -46,9 +47,7 @@ function App() {
   const [selectedComponent, setSelectedComponent] = useState({});
   const activeAnalysis =
     analysis?.repository?.id === selectedRepo?.id ? analysis : null;
-  const [page, setPage] = useState(() =>
-    sessionStorage.getItem("user") ? "home" : "welcome",
-  );
+  const [page, setPage] = useState(() => (user ? "home" : "welcome"));
 
   useEffect(() => {
     if (user) {
