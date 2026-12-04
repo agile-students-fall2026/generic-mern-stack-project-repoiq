@@ -24,8 +24,9 @@ const progressById = new Map();
 
 const repositories = [];
 
-app.get("/api/repositories", (req, res) => {
-  res.json(repositories);
+app.get("/api/repositories", async (req, res) => {
+  const repos = await Repository.find({}, {_id: 0, __v: 0}).lean();
+  res.json(repos);
 });
 
 app.get("/api/repositories/:id", (req, res) => {
