@@ -87,6 +87,7 @@ app.post("/api/repositories", validation.repository, async (req, res) => {
   const name = url.replace(/\/$/, "").split("/").pop();
 
   const repo = await Repository.create({
+    ...req.owner,
     name,
     url: url.replace(/\/$/, ""),
   });
@@ -129,6 +130,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
   if (progressId) {
     await AnalysisProgress.create({
+      ...req.owner,
       _id: progressId,
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
@@ -236,7 +238,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
     };
     await Analysis.updateOne(
       { "repository.id": repo.id, ...req.owner },
-      { $set: analysis },
+      { $set: { ...analysis, ...req.owner } },
       { upsert: true, runValidators: true },
     );
     return res.json(analysis);
@@ -532,7 +534,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
   await Analysis.updateOne(
     { "repository.id": repo.id, ...req.owner },
-    { $set: analysis },
+    { $set: { ...analysis, ...req.owner } },
     { upsert: true, runValidators: true },
   );
   return res.json(analysis);
@@ -629,8 +631,7 @@ app.post("/api/resend-email", (req, res) => {
 
 app.get("/api/profile", (req, res) => {
   res.json({
-    username: "demo",
-    bio: "Learning about codebases",
+    ...req.user,
     image: "/images/profile.png",
   });
 });
