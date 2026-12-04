@@ -9,7 +9,11 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
   useEffect(() => {
     if (!selectedRepo?.id) return;
 
-    fetch(`/api/repositories/${selectedRepo.id}`)
+    fetch(`/api/repositories/${selectedRepo.id}`, {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    })
       .then((res) => res.json())
       .then((data) => setRepo(data))
       .catch((err) => console.error(err));

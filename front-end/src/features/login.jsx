@@ -24,24 +24,24 @@ function Login({ setPage, setUser }) {
       setError(data.message);
     }
   }
-  async function handleGitHubLogin() {
-    try {
-      const response = await fetch("/api/auth/github", {
-        method: "POST",
-      });
-      const data = await response.json();
+  // async function handleGitHubLogin() {
+  //   try {
+  //     const response = await fetch("/api/auth/github", {
+  //       method: "POST",
+  //     });
+  //     const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        setError(data.message || "Could not sign in with GitHub.");
-        return;
-      }
+  //     if (!response.ok || !data.success) {
+  //       setError(data.message || "Could not sign in with GitHub.");
+  //       return;
+  //     }
 
-      setUser(data.user);
-      setPage("home");
-    } catch {
-      setError("Could not sign in with GitHub");
-    }
-  }
+  //     setUser(data.user);
+  //     setPage("home");
+  //   } catch {
+  //     setError("Could not sign in with GitHub");
+  //   }
+  // }
 
   return (
     <div className="login">
@@ -73,9 +73,9 @@ function Login({ setPage, setUser }) {
       <button className="primary" onClick={handleLogin}>
         Log in
       </button>
-      <button className="outline" onClick={handleGitHubLogin}>
+      {/* <button className="outline" onClick={handleGitHubLogin}>
         Continue with GitHub
-      </button>
+      </button> */}
       <p className="center signup-prompt">
         Don't have an account?{" "}
         <button type="button" onClick={() => setPage("signup")}>

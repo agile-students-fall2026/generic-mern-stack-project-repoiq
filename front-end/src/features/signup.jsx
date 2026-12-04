@@ -38,23 +38,23 @@ function Signup({ setPage, setUser, setRepositories }) {
     }
   }
 
-  async function handleGitHubSignup() {
-    try {
-      const response = await fetch("/api/auth/github", { method: "POST" });
-      const data = await response.json();
+  // async function handleGitHubSignup() {
+  //   try {
+  //     const response = await fetch("/api/auth/github", { method: "POST" });
+  //     const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        setError(data.message || "Could not sign in with GitHub.");
-        return;
-      }
+  //     if (!response.ok || !data.success) {
+  //       setError(data.message || "Could not sign in with GitHub.");
+  //       return;
+  //     }
 
-      setRepositories([]);
-      setUser(data.user);
-      setPage("home");
-    } catch {
-      setError("Could not sign in with GitHub.");
-    }
-  }
+  //     setRepositories([]);
+  //     setUser(data.user);
+  //     setPage("home");
+  //   } catch {
+  //     setError("Could not sign in with GitHub.");
+  //   }
+  // }
 
   return (
     <div className="signup">
@@ -125,11 +125,10 @@ function Signup({ setPage, setUser, setRepositories }) {
         Sign Up
       </button>
 
-      <p className="center">——— or continue with ———</p>
-
-      <button className="outline" onClick={handleGitHubSignup}>
+      {/* <p className="center">——— or continue with ———</p> */}
+      {/*      <button className="outline" onClick={handleGitHubSignup}>
         Continue with GitHub
-      </button>
+      </button> */}
 
       <p className="center">
         Already have an account?{" "}

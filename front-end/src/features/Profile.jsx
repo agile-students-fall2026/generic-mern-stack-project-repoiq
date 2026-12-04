@@ -6,7 +6,11 @@ function Profile({ setPage, user, onLogout }) {
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
-    fetch("/api/profile")
+    fetch("/api/profile", {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+    })
       .then((response) => {
         if (!response.ok) throw new Error("Could not load profile");
         return response.json();
