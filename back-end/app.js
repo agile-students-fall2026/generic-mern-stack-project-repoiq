@@ -7,8 +7,6 @@ const cors = require("cors");
 const app = express();
 const filePath = require("path");
 const mapData = require("./data/mapData");
-const mockUsers = new Map();
-const securityAnswers = new Map();
 const { body, validationResult } = require("express-validator");
 const User = require("./models/User");
 const Repository = require("./models/Repository");
@@ -527,24 +525,14 @@ app.post(
     body("email").isString().bail().trim().isEmail(),
     body("password").isString().bail().notEmpty(),
   ],
-  (req, res) => {
+  (req, res, next) => {
     if (!validationResult(req).isEmpty()) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid email and your password.",
       });
     }
-
-    const { email, password } = req.body;
-
-    res.json({
-      success: true,
-      message: "Logged in.",
-      user: {
-        name: mockUsers.get(email.toLowerCase()) || email.split("@")[0],
-        email: email,
-      },
-    });
+    next();
   },
 );
 
@@ -564,24 +552,6 @@ app.get("/api/repositories/:id/analysis", async (req, res) => {
   }
 
   res.json(analysis);
-});
-
-app.post("/api/signup", (req, res) => {
-  const { name, email, password, securityAnswer } = req.body;
-
-  if (!name || !email || !password || !securityAnswer) {
-    return res.status(400).json({
-      success: false,
-      message: "Please fill in all fields.",
-    });
-  }
-  mockUsers.set(email.toLowerCase(), name);
-  securityAnswers.set(email.toLowerCase(), securityAnswer.trim().toLowerCase());
-  res.status(201).json({
-    success: true,
-    message: "Account created.",
-    user: { name: name, email: email },
-  });
 });
 
 app.post("/api/reset-password", async (req, res) => {
@@ -660,5 +630,5 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
-app.use("/api/auth", authRoutes)
+app.use(["/api/auth", "/api"], authRoutes)
 module.exports = app;
