@@ -29,8 +29,12 @@ app.get("/api/repositories", async (req, res) => {
   res.json(repos);
 });
 
-app.get("/api/repositories/:id", (req, res) => {
-  const repo = repositories.find((r) => r.id === Number(req.params.id));
+app.get("/api/repositories/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) {
+    return res.status(404).json({ error: "Repository not found"});
+  }
+  const repo = await Repository.findOne({ id }, { _id: 0, __v: 0 }).lean();
 
   if (!repo) {
     return res.status(404).json({ error: "Repository not found" });
