@@ -521,8 +521,16 @@ app.post(
   },
 );
 
-app.get("/api/repositories/:id/analysis", (req, res) => {
-  const analysis = analysesByRepoId.get(Number(req.params.id));
+app.get("/api/repositories/:id/analysis", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) {
+    return res.status(404).json({ error: "Analysis not found"});
+  }
+
+  const analysis = await Analysis.findOne(
+    { "repository.id": id },
+    { _id: 0, __v: 0 },
+  ).lean();
 
   if (!analysis) {
     return res.status(404).json({ error: "Analysis not found" });
