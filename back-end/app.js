@@ -196,7 +196,11 @@ app.post("/api/repositories/analyze", async (req, res) => {
         { from: "main.js", to: "Bar", type: "contains" },
       ],
     };
-    analysesByRepoId.set(repo.id, analysis);
+    await Analysis.updateOne(
+      { "repository.id": repo.id },
+      { $set: analysis },
+      { upsert: true, runValidators: true},
+    );
     return res.json(analysis);
   }
 
