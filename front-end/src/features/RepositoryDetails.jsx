@@ -2,6 +2,7 @@ import "./RepositoryDetails.css";
 import BackButton from "./BackButton.jsx";
 import NavBar from "./NavBar.jsx";
 import { useState, useEffect } from "react";
+import { authFetch } from "../api.js";
 
 function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
   const [repo, setRepo] = useState(null);
@@ -9,11 +10,7 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
   useEffect(() => {
     if (!selectedRepo?.id) return;
 
-    fetch(`/api/repositories/${selectedRepo.id}`, {
-      headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      },
-    })
+    authFetch(`/api/repositories/${selectedRepo.id}`)
       .then((res) => res.json())
       .then((data) => setRepo(data))
       .catch((err) => console.error(err));

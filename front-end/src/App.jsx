@@ -68,6 +68,31 @@ function App() {
     setStep(0);
     setPage("welcome");
   }
+  useEffect(() => {
+    function onSessionExpired() {
+      handleLogout();
+      setPage("login");
+    }
+
+    window.addEventListener("session-expired", onSessionExpired);
+
+    return () => {
+      window.removeEventListener("session-expired", onSessionExpired);
+    };
+  });
+
+  useEffect(() => {
+    function onSessionExpired() {
+      handleLogout();
+      setPage("login");
+    }
+
+    window.addEventListener("session-expired", onSessionExpired);
+
+    return () => {
+      window.removeEventListener("session-expired", onSessionExpired);
+    };
+  });
 
   function removeRepository(name) {
     setRemovedRepos((prev) => [...prev, name]);
@@ -84,7 +109,9 @@ function App() {
       setSelectedRepo(null);
       setAnalysis(null);
       setPage("home");
-    } catch {
+    } catch (error) {
+      if (error.name === "AbortError") return;
+
       window.alert("Couldn't remove the repository. Please try again.");
     }
   }
