@@ -17,6 +17,16 @@ import AnalysisResults from "./features/AnalysisResults.jsx";
 import Profile from "./features/Profile.jsx";
 import ForgotPassword from "./features/ForgotPassword.jsx";
 
+function authFetch(url, options = {}) {
+  return authFetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+    },
+  });
+}
+
 function App() {
   const [user, setUser] = useState(() => {
     const savedUser = sessionStorage.getItem("user");
@@ -58,7 +68,7 @@ function App() {
   }
   async function removeCompletedRepository(id) {
     try {
-      const response = await fetch(`/api/repositories/${id}`, {
+      const response = await authFetch(`/api/repositories/${id}`, {
         method: "DELETE",
       });
 
@@ -114,9 +124,12 @@ function App() {
 
     run.timer = setInterval(async function () {
       try {
-        const response = await fetch(`/api/analysis-progress/${progressId}`, {
-          signal,
-        });
+        const response = await authFetch(
+          `/api/analysis-progress/${progressId}`,
+          {
+            signal,
+          },
+        );
 
         if (response.ok) {
           const data = await response.json();
@@ -128,7 +141,7 @@ function App() {
       } catch (error) {}
     }, 500);
     try {
-      const response = await fetch("/api/repositories/analyze", {
+      const response = await authFetch("/api/repositories/analyze", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -164,11 +177,22 @@ function App() {
     }
   }
   useEffect(() => {
-    fetch("/api/repositories")
-      .then((res) => res.json())
+    if (!user || !sessionStorage.getItem("token")) return;
+
+    const controller = new AbortController();
+
+    authFetch("/api/repositories", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load repositories");
+        return res.json();
+      })
       .then((data) => setRepositories(data))
-      .catch((error) => console.error(error));
-  }, []);
+      .catch((error) => {
+        if (error.name !== "AbortError") console.error(error);
+      });
+
+    return () => controller.abort();
+  }, [user]);
 
   const selectedRepoId = selectedRepo?.id;
 
@@ -182,7 +206,7 @@ function App() {
     const controller = new AbortController();
 
     async function loadAnalysis() {
-      const response = await fetch(
+      const response = await authFetch(
         `/api/repositories/${selectedRepoId}/analysis`,
         { signal: controller.signal },
       );
@@ -216,7 +240,13 @@ function App() {
     return <Login setPage={setPage} setUser={setUser} />;
   }
   if (page === "signup") {
-    return <Signup setPage={setPage} setUser={setUser} setRepositories={setRepositories}/>;
+    return (
+      <Signup
+        setPage={setPage}
+        setUser={setUser}
+        setRepositories={setRepositories}
+      />
+    );
   }
   if (page === "home") {
     return (

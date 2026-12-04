@@ -27,6 +27,8 @@ function Signup({ setPage, setUser, setRepositories }) {
     });
     const data = await response.json();
 
+    sessionStorage.setItem("token", data.token);
+    setUser(data.user);
     if (data.success) {
       setRepositories([]);
       setUser(data.user);

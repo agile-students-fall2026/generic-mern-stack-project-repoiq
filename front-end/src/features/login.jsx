@@ -1,22 +1,25 @@
-import { useState } from 'react';
-import BackButton from './BackButton.jsx';
+import { useState } from "react";
+import BackButton from "./BackButton.jsx";
 
 function Login({ setPage, setUser }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   async function handleLogin() {
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: email, password: password }),
     });
     const data = await response.json();
 
+    sessionStorage.setItem("token", data.token);
+    setUser(data.user);
+
     if (data.success) {
       setUser(data.user);
-      setPage('home');
+      setPage("home");
     } else {
       setError(data.message);
     }
@@ -24,7 +27,7 @@ function Login({ setPage, setUser }) {
   async function handleGitHubLogin() {
     try {
       const response = await fetch("/api/auth/github", {
-        method:"POST",
+        method: "POST",
       });
       const data = await response.json();
 
@@ -40,31 +43,47 @@ function Login({ setPage, setUser }) {
     }
   }
 
-return (
-  <div className="login">
-    <header className="add-header">
-      <BackButton setPage={setPage} to="welcome" />
-      <h1>Log in</h1>
-    </header>
-    <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-    <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+  return (
+    <div className="login">
+      <header className="add-header">
+        <BackButton setPage={setPage} to="welcome" />
+        <h1>Log in</h1>
+      </header>
+      <input
+        type="email"
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <input
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
 
-    <button type="button" className="forgot-password" onClick={() => setPage('forgot-password')}>
-      Forgot Password?
-    </button>
-    {error && <p className="add-error">{error}</p>}
-    <button className="primary" onClick={handleLogin}>
-      Log in
-    </button>
-    <button className="outline" onClick={handleGitHubLogin}>Continue with GitHub</button>
-    <p className="center signup-prompt">
-      Don't have an account? {' '}
-      <button type="button" onClick={() => setPage('signup')}>
-        Sign up
+      <button
+        type="button"
+        className="forgot-password"
+        onClick={() => setPage("forgot-password")}
+      >
+        Forgot Password?
       </button>
-    </p>
-  </div>
-);
+      {error && <p className="add-error">{error}</p>}
+      <button className="primary" onClick={handleLogin}>
+        Log in
+      </button>
+      <button className="outline" onClick={handleGitHubLogin}>
+        Continue with GitHub
+      </button>
+      <p className="center signup-prompt">
+        Don't have an account?{" "}
+        <button type="button" onClick={() => setPage("signup")}>
+          Sign up
+        </button>
+      </p>
+    </div>
+  );
 }
 
 export default Login;
