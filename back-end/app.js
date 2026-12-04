@@ -7,29 +7,30 @@ const cors = require("cors");
 const app = express();
 const filePath = require("path");
 const mapData = require("./data/mapData");
-const analysesByRepoId = new Map();
-const mockUsers = new Map();
-const securityAnswers = new Map();
 const { body, validationResult } = require("express-validator");
 const User = require("./models/User");
 const Repository = require("./models/Repository");
 const Analysis = require("./models/Analysis");
+const AnalysisProgress = require("./models/AnalysisProgress");
 const authRoutes = require("./routes/auth");
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 
-const progressById = new Map();
-
-const repositories = [];
-
-app.get("/api/repositories", (req, res) => {
-  res.json(repositories);
+app.get("/api/repositories", async (req, res) => {
+  const repos = await Repository.find({}, {_id: 0, __v: 0}).lean();
+  res.json(repos);
 });
 
-app.get("/api/repositories/:id", (req, res) => {
-  const repo = repositories.find((r) => r.id === Number(req.params.id));
+app.get("/api/repositories/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) {
+    return res.status(404).json({ error: "Repository not found"});
+  }
+  const repo = await Repository.findOne({ id }, { _id: 0, __v: 0 }).lean();
 
   if (!repo) {
     return res.status(404).json({ error: "Repository not found" });
@@ -38,18 +39,30 @@ app.get("/api/repositories/:id", (req, res) => {
   res.json(repo);
 });
 
-app.delete("/api/repositories/:id", (req, res) => {
-  const index = repositories.findIndex(
-    (repo) => String(repo.id) === req.params.id,
-  );
-  if (index === -1)
+app.delete("/api/repositories/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) {
     return res.status(404).json({ error: "Repository not found." });
-  repositories.splice(index, 1);
-  analysesByRepoId.delete(Number(req.params.id));
+  }
+
+  const deleted = await mongoose.connection.transaction(async (session) => {
+    const result = await Repository.deleteOne({ id }, { session });
+
+    if (result.deletedCount > 0) {
+      await Analysis.deleteOne({ "repository.id": id }, { session });
+    }
+
+    return result.deletedCount;
+  });
+
+  if (!deleted) {
+    return res.status(404).json({ error: "Repository not found." });
+  }
+
   res.json({ success: true });
 });
 
-app.post("/api/repositories", (req, res) => {
+app.post("/api/repositories", async (req, res) => {
   const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
   if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
     return res.status(400).json({ error: "Invalid GitHub URL" });
@@ -57,25 +70,28 @@ app.post("/api/repositories", (req, res) => {
 
   const name = url.replace(/\/$/, "").split("/").pop();
 
-  const repo = {
-    id: Date.now(),
-    name: name,
-    url: url,
-    language: "Unknown",
-    updated: "Just now",
-    status: "Pending",
-  };
+  const repo = await Repository.create({
+    name,
+    url: url.replace(/\/$/, ""),
+  });
 
-  repositories.push(repo);
-  res.status(201).json(repo);
+  res.status(201).json({
+    id: repo.id,
+    name: repo.name,
+    url: repo.url,
+    language: repo.language,
+    updated: repo.updated,
+    status: repo.status
+  });
 });
-app.get("/api/analysis-progress/:id", (req, res) => {
-  const progress = progressById.get(req.params.id);
 
-  if (!progress) {
-    return res.status(404).json({});
-  }
+app.get("/api/analysis-progress/:id", async (req, res) => {
+  const progress = await AnalysisProgress.findOne(
+    { _id: req.params.id, expiresAt: { $gt: new Date() } },
+    { _id: 0, step: 1},
+  ).lean()
 
+  if (!progress) return res.status(404).json({});
   res.json(progress);
 });
 
@@ -85,17 +101,23 @@ app.post("/api/repositories/analyze", async (req, res) => {
     return res.status(400).json({ error: "Invalid GitHub URL" });
   }
 
-  const progress = { step: 0 };
-  const progressId = req.body.progressId;
+  const { progressId } = req.body;
+
+  if (progressId !== undefined && typeof progressId !== "string") {
+    return res.status(400).json({ error: "Invalid progress ID" });
+  }
 
   if (progressId) {
-    progressById.set(progressId, progress);
-
-    res.once("close", () => {
-      setTimeout(() => {
-        progressById.delete(progressId);
-      }, 60000).unref();
+    await AnalysisProgress.create({
+      _id: progressId,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
+  }
+
+  async function setStep(step) {
+    if (progressId) {
+      await AnalysisProgress.updateOne({ _id: progressId }, { $set: { step } });
+    }
   }
 
   const parts = url.split("/");
@@ -104,27 +126,31 @@ app.post("/api/repositories/analyze", async (req, res) => {
 
   if (process.env.REPOIQ_LIVE_GITHUB !== "1") {
     for (let step = 0; step <= 4; step++) {
-      progress.step = step;
+      await setStep(step);
       await wait(750);
       if (res.destroyed) return;
     }
 
     const repoUrl = url.replace(/\/$/, "");
-    let repo = repositories.find((item) => item.url === repoUrl);
-
-    if (!repo) {
-      repo = {
-        id: Date.now(),
-        name,
-        url: repoUrl,
-        language: "JavaScript",
-        updated: "Just now",
-        status: "Completed",
-      };
-      repositories.push(repo);
-    }
-    repo.status = "Completed";
-    repo.updated = "Just now";
+    const repo = await Repository.findOneAndUpdate(
+      { url: repoUrl },
+      {
+        $set: {
+          status: "Completed",
+          updated: "Just now",
+        },
+        $setOnInsert: {
+          name,
+          language: "JavaScript",
+        },
+      },
+      {
+        upsert: true,
+        new: true,
+        runValidators: true,
+        projection: { _id: 0, __v: 0 },
+      },
+    ).lean();
 
     const analysis = {
       analyzedAt: new Date().toISOString(),
@@ -185,7 +211,11 @@ app.post("/api/repositories/analyze", async (req, res) => {
         { from: "main.js", to: "Bar", type: "contains" },
       ],
     };
-    analysesByRepoId.set(repo.id, analysis);
+    await Analysis.updateOne(
+      { "repository.id": repo.id },
+      { $set: analysis },
+      { upsert: true, runValidators: true},
+    );
     return res.json(analysis);
   }
 
@@ -252,7 +282,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
         item.path.endsWith(".mjs") ||
         item.path.endsWith(".cjs")),
   );
-  progress.step = 1;
+  await setStep(1);
   for (const file of sourceFiles) {
     if (res.destroyed) return;
     const response = await fetch(file.url);
@@ -330,7 +360,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
       node.parseError = "Could not read functions in this file";
     }
   }
-  progress.step = 2;
+  await setStep(2);
   const fileNodes = nodes.filter((node) => node.type === "File");
 
   for (const file of fileNodes) {
@@ -434,7 +464,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
       }
     }
   }
-  progress.step = 3;
+  await setStep(3);
   let functionCount = 0;
 
   for (const node of nodes) {
@@ -443,19 +473,25 @@ app.post("/api/repositories/analyze", async (req, res) => {
   }
 
   if (res.destroyed) return;
-  let repo = repositories.find((item) => item.url === data.html_url);
+  const repo = await Repository.findOneAndUpdate(
+    { url: data.html_url },
+    {
+      $set: {
+        name: data.name,
+        language: data.language || "Unknown",
+        updated: "Just now",
+        status: "Completed",
+      },
+    },
+    {
+      upsert: true,
+      new: true,
+      runValidators: true,
+      projection: { _id: 0, __v: 0 },
+    },
+  ).lean();
 
-  if (!repo) {
-    repo = { id: Date.now() };
-    repositories.push(repo);
-  }
-
-  repo.name = data.name;
-  repo.url = data.html_url;
-  repo.language = data.language || "Unknown";
-  repo.updated = "Just now";
-  repo.status = "Completed";
-  progress.step = 4;
+  await setStep(4);
 
   const analysis = {
     repository: {
@@ -471,7 +507,11 @@ app.post("/api/repositories/analyze", async (req, res) => {
     connections: connections,
   };
 
-  analysesByRepoId.set(repo.id, analysis);
+  await Analysis.updateOne(
+    { "repository.id": repo.id },
+    { $set: analysis },
+    { upsert: true, runValidators: true },
+  );
   return res.json(analysis);
 });
 
@@ -485,29 +525,27 @@ app.post(
     body("email").isString().bail().trim().isEmail(),
     body("password").isString().bail().notEmpty(),
   ],
-  (req, res) => {
+  (req, res, next) => {
     if (!validationResult(req).isEmpty()) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid email and your password.",
       });
     }
-
-    const { email, password } = req.body;
-
-    res.json({
-      success: true,
-      message: "Logged in.",
-      user: {
-        name: mockUsers.get(email.toLowerCase()) || email.split("@")[0],
-        email: email,
-      },
-    });
+    next();
   },
 );
 
-app.get("/api/repositories/:id/analysis", (req, res) => {
-  const analysis = analysesByRepoId.get(Number(req.params.id));
+app.get("/api/repositories/:id/analysis", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) {
+    return res.status(404).json({ error: "Analysis not found"});
+  }
+
+  const analysis = await Analysis.findOne(
+    { "repository.id": id },
+    { _id: 0, __v: 0 },
+  ).lean();
 
   if (!analysis) {
     return res.status(404).json({ error: "Analysis not found" });
@@ -516,25 +554,7 @@ app.get("/api/repositories/:id/analysis", (req, res) => {
   res.json(analysis);
 });
 
-app.post("/api/signup", (req, res) => {
-  const { name, email, password, securityAnswer } = req.body;
-
-  if (!name || !email || !password || !securityAnswer) {
-    return res.status(400).json({
-      success: false,
-      message: "Please fill in all fields.",
-    });
-  }
-  mockUsers.set(email.toLowerCase(), name);
-  securityAnswers.set(email.toLowerCase(), securityAnswer.trim().toLowerCase());
-  res.status(201).json({
-    success: true,
-    message: "Account created.",
-    user: { name: name, email: email },
-  });
-});
-
-app.post("/api/reset-password", (req, res) => {
+app.post("/api/reset-password", async (req, res) => {
   const { email, securityAnswer, newPassword } = req.body;
 
   if (!email || !securityAnswer || !newPassword) {
@@ -543,20 +563,25 @@ app.post("/api/reset-password", (req, res) => {
       message: "Please fill in all fields.",
     });
   }
+  
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  const answer = securityAnswer.trim().toLowerCase();
 
-  const savedAnswer = securityAnswers.get(email.toLowerCase());
-
-  if (savedAnswer !== securityAnswer.trim().toLowerCase()) {
+  if (!user || !(await bcrypt.compare(answer, user.securityAnswerHash))) {
     return res.status(400).json({
       success: false,
       message: "The email or answer is incorrect.",
     });
   }
 
-  res.json({
+  user.passwordHash = await bcrypt.hash(newPassword, 12);
+  await user.save();
+
+  return res.json({
     success: true,
     message: "Your password has been reset. You can now log in.",
   });
+
 });
 
 app.post("/api/auth/github", (req, res) => {
@@ -605,5 +630,5 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
-app.use("/api/auth", authRoutes)
+app.use(["/api/auth", "/api"], authRoutes)
 module.exports = app;
