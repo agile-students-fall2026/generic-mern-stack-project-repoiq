@@ -50,7 +50,7 @@ app.delete("/api/repositories/:id", (req, res) => {
   res.json({ success: true });
 });
 
-app.post("/api/repositories", (req, res) => {
+app.post("/api/repositories", async (req, res) => {
   const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
   if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
     return res.status(400).json({ error: "Invalid GitHub URL" });
@@ -58,17 +58,19 @@ app.post("/api/repositories", (req, res) => {
 
   const name = url.replace(/\/$/, "").split("/").pop();
 
-  const repo = {
-    id: Date.now(),
-    name: name,
-    url: url,
-    language: "Unknown",
-    updated: "Just now",
-    status: "Pending",
-  };
+  const repo = await Repository.create({
+    name,
+    url: url.replace(/\/$/, ""),
+  });
 
-  repositories.push(repo);
-  res.status(201).json(repo);
+  res.status(201).json({
+    id: repo.id,
+    name: repo.name,
+    url: repo.url,
+    language: repo.language,
+    updated: repo.updated,
+    status: repo.status
+  });
 });
 app.get("/api/analysis-progress/:id", (req, res) => {
   const progress = progressById.get(req.params.id);
