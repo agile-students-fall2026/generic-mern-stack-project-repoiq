@@ -12,29 +12,29 @@ function AddRepository({
 }) {
   const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState("");
-  const [githubConnected, setGithubConnected] = useState(false);
+  // const [githubConnected, setGithubConnected] = useState(false);
 
   async function handleAnalyze() {
     startAnalysis(url.trim());
   }
 
-  async function handleGitHubConnect() {
-    setError("");
+  // async function handleGitHubConnect() {
+  //   setError("");
 
-    try {
-      const response = await fetch("/api/github/connect", { method: "POST" });
-      const data = await response.json();
+  //   try {
+  //     const response = await fetch("/api/github/connect", { method: "POST" });
+  //     const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        setError(data.message || "Could not connect GitHub.");
-        return;
-      }
+  //     if (!response.ok || !data.success) {
+  //       setError(data.message || "Could not connect GitHub.");
+  //       return;
+  //     }
 
-      setGithubConnected(true);
-    } catch {
-      setError("Could not connect GitHub.");
-    }
-  }
+  //     setGithubConnected(true);
+  //   } catch {
+  //     setError("Could not connect GitHub.");
+  //   }
+  // }
 
   return (
     <div className="add-repository-page">
@@ -51,9 +51,7 @@ function AddRepository({
 
       <h3>Add a Github Repository</h3>
 
-      <p className="intro">
-        Paste the repository URL or link your Github account
-      </p>
+      <p className="intro">Paste the repository URL</p>
 
       <input
         type="text"
@@ -77,15 +75,15 @@ function AddRepository({
         Add Repository
       </button>
 
-      <p className="center">OR</p>
-      <button
+      {/* <p className="center">OR</p> */}
+      {/* <button
         className="outline"
         type="button"
         onClick={handleGitHubConnect}
         disabled={githubConnected}
       >
         {githubConnected ? "GitHub Connected" : "Connect to GitHub"}
-      </button>
+      </button> */}
       <NavBar setPage={setPage} />
     </div>
   );

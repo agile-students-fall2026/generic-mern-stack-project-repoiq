@@ -18,7 +18,7 @@ import Profile from "./features/Profile.jsx";
 import ForgotPassword from "./features/ForgotPassword.jsx";
 
 function authFetch(url, options = {}) {
-  return authFetch(url, {
+  return fetch(url, {
     ...options,
     headers: {
       ...options.headers,
