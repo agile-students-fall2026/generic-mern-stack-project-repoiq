@@ -14,10 +14,8 @@ function Login({ setPage, setUser }) {
     });
     const data = await response.json();
 
-    sessionStorage.setItem("token", data.token);
-    setUser(data.user);
-
-    if (data.success) {
+    if (response.ok && data.success && data.token && data.user) {
+      sessionStorage.setItem("token", data.token);
       setUser(data.user);
       setPage("home");
     } else {
