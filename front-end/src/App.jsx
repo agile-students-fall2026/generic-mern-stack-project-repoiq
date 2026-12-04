@@ -244,7 +244,11 @@ function App() {
         throw new Error("Bad response");
       }
 
-      setAnalysis(await response.json());
+      const data = await response.json();
+
+      if (!controller.signal.aborted) {
+        setAnalysis(data);
+      }
     }
 
     loadAnalysis().catch((error) => {
@@ -319,6 +323,13 @@ function App() {
   if (page === "map" || page === "map-highlight") {
     return (
       <InteractiveMap
+        key={selectedRepo?.id ?? "none"}
+        repositories={repositories}
+        onSelectRepository={(repo) => {
+          setSelectedRepo(repo);
+          setSelectedResult(null);
+          setPage("map");
+        }}
         setPage={setPage}
         selectedRepo={selectedRepo}
         analysis={activeAnalysis}
