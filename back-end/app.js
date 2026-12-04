@@ -7,7 +7,6 @@ const cors = require("cors");
 const app = express();
 const filePath = require("path");
 const mapData = require("./data/mapData");
-const analysesByRepoId = new Map();
 const mockUsers = new Map();
 const securityAnswers = new Map();
 const { body, validationResult } = require("express-validator");
@@ -15,14 +14,13 @@ const User = require("./models/User");
 const Repository = require("./models/Repository");
 const Analysis = require("./models/Analysis");
 const authRoutes = require("./routes/auth");
+const mongoose = require("mongoose");
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 
 const progressById = new Map();
-
-const repositories = [];
 
 app.get("/api/repositories", async (req, res) => {
   const repos = await Repository.find({}, {_id: 0, __v: 0}).lean();
@@ -43,14 +41,26 @@ app.get("/api/repositories/:id", async (req, res) => {
   res.json(repo);
 });
 
-app.delete("/api/repositories/:id", (req, res) => {
-  const index = repositories.findIndex(
-    (repo) => String(repo.id) === req.params.id,
-  );
-  if (index === -1)
+app.delete("/api/repositories/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id)) {
     return res.status(404).json({ error: "Repository not found." });
-  repositories.splice(index, 1);
-  analysesByRepoId.delete(Number(req.params.id));
+  }
+
+  const deleted = await mongoose.connection.transaction(async (session) => {
+    const result = await Repository.deleteOne({ id }, { session });
+
+    if (result.deletedCount > 0) {
+      await Analysis.deleteOne({ "repository.id": id }, { session });
+    }
+
+    return result.deletedCount;
+  });
+
+  if (!deleted) {
+    return res.status(404).json({ error: "Repository not found." });
+  }
+
   res.json({ success: true });
 });
 
