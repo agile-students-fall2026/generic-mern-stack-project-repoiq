@@ -85,19 +85,6 @@ function App() {
     };
   });
 
-  useEffect(() => {
-    function onSessionExpired() {
-      handleLogout();
-      setPage("login");
-    }
-
-    window.addEventListener("session-expired", onSessionExpired);
-
-    return () => {
-      window.removeEventListener("session-expired", onSessionExpired);
-    };
-  });
-
   function removeRepository(name) {
     setRemovedRepos((prev) => [...prev, name]);
   }
