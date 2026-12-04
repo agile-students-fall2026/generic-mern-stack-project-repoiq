@@ -492,7 +492,11 @@ app.post("/api/repositories/analyze", async (req, res) => {
     connections: connections,
   };
 
-  analysesByRepoId.set(repo.id, analysis);
+  await Analysis.updateOne(
+    { "repository.id": repo.id },
+    { $set: analysis },
+    { upsert: true, runValidators: true },
+  );
   return res.json(analysis);
 });
 
