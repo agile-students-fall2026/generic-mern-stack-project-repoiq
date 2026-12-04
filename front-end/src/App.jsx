@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { authFetch } from "./api.js";
 import AnalysisProgress from "./features/AnalysisProgress.jsx";
 import AnalysisComplete from "./features/AnalysisComplete.jsx";
 import InteractiveMap from "./features/InteractiveMap.jsx";
@@ -16,16 +17,6 @@ import RepositoryDetails from "./features/RepositoryDetails.jsx";
 import AnalysisResults from "./features/AnalysisResults.jsx";
 import Profile from "./features/Profile.jsx";
 import ForgotPassword from "./features/ForgotPassword.jsx";
-
-function authFetch(url, options = {}) {
-  return fetch(url, {
-    ...options,
-    headers: {
-      ...options.headers,
-      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-    },
-  });
-}
 
 function App() {
   const [user, setUser] = useState(() => {
