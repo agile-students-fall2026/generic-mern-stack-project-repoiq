@@ -117,21 +117,25 @@ app.post("/api/repositories/analyze", async (req, res) => {
     }
 
     const repoUrl = url.replace(/\/$/, "");
-    let repo = repositories.find((item) => item.url === repoUrl);
-
-    if (!repo) {
-      repo = {
-        id: Date.now(),
-        name,
-        url: repoUrl,
-        language: "JavaScript",
-        updated: "Just now",
-        status: "Completed",
-      };
-      repositories.push(repo);
-    }
-    repo.status = "Completed";
-    repo.updated = "Just now";
+    const repo = await Repository.findOneAndUpdate(
+      { url: repoUrl },
+      {
+        $set: {
+          status: "Completed",
+          updated: "Just now",
+        },
+        $setOnInsert: {
+          name,
+          language: "JavaScript",
+        },
+      },
+      {
+        upsert: true,
+        new: true,
+        runValidators: true,
+        projection: { _id: 0, __v: 0 },
+      },
+    ).lean();
 
     const analysis = {
       analyzedAt: new Date().toISOString(),
