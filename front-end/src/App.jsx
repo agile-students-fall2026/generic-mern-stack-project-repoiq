@@ -59,7 +59,23 @@ function App() {
   }, [user]);
 
   function handleLogout() {
+    stopAnalysis();
+
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("selectedRepoId");
+
     setUser(null);
+    setRepositories([]);
+    setSelectedRepo(null);
+    setAnalysis(null);
+    setSelectedResult(null);
+    setSelectedComponent({});
+    setRemovedRepos([]);
+    setRepoSearch("");
+    setAnalysisUrl("");
+    setAnalysisError("");
+    setStep(0);
     setPage("welcome");
   }
 
