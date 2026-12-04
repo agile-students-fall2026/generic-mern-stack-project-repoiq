@@ -21,8 +21,6 @@ app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 
-const progressById = new Map();
-
 app.get("/api/repositories", async (req, res) => {
   const repos = await Repository.find({}, {_id: 0, __v: 0}).lean();
   res.json(repos);
@@ -123,6 +121,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
     }
   }
 
+  const parts = url.split("/");
   const owner = parts[3];
   const name = parts[4];
 
