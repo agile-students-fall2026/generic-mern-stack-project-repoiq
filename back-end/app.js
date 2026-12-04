@@ -13,6 +13,7 @@ const { body, validationResult } = require("express-validator");
 const User = require("./models/User");
 const Repository = require("./models/Repository");
 const Analysis = require("./models/Analysis");
+const AnalysisProgress = require("./models/AnalysisProgress");
 const authRoutes = require("./routes/auth");
 const mongoose = require("mongoose");
 app.use(express.json());
