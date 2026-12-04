@@ -15,13 +15,20 @@ const AnalysisProgress = require("./models/AnalysisProgress");
 const authRoutes = require("./routes/auth");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const requireAuth = require("./requireAuth");
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
-
+app.use(
+  ["/api/repositories", "/api/analysis-progress", "/api/profile", "/api/map"],
+  requireAuth,
+);
 app.get("/api/repositories", async (req, res) => {
-  const repos = await Repository.find({}, { _id: 0, __v: 0 }).lean();
+  const repos = await Repository.find(
+    { ...req.owner },
+    { _id: 0, __v: 0 },
+  ).lean();
   res.json(repos);
 });
 
@@ -30,7 +37,10 @@ app.get("/api/repositories/:id", async (req, res) => {
   if (!Number.isSafeInteger(id)) {
     return res.status(404).json({ error: "Repository not found" });
   }
-  const repo = await Repository.findOne({ id }, { _id: 0, __v: 0 }).lean();
+  const repo = await Repository.findOne(
+    { id, ...req.owner },
+    { _id: 0, __v: 0 },
+  ).lean();
 
   if (!repo) {
     return res.status(404).json({ error: "Repository not found" });
@@ -46,10 +56,16 @@ app.delete("/api/repositories/:id", async (req, res) => {
   }
 
   const deleted = await mongoose.connection.transaction(async (session) => {
-    const result = await Repository.deleteOne({ id }, { session });
+    const result = await Repository.deleteOne(
+      { id, ...req.owner },
+      { session },
+    );
 
     if (result.deletedCount > 0) {
-      await Analysis.deleteOne({ "repository.id": id }, { session });
+      await Analysis.deleteOne(
+        { "repository.id": id, ...req.owner },
+        { session },
+      );
     }
 
     return result.deletedCount;
@@ -87,7 +103,11 @@ app.post("/api/repositories", validation.repository, async (req, res) => {
 
 app.get("/api/analysis-progress/:id", async (req, res) => {
   const progress = await AnalysisProgress.findOne(
-    { _id: req.params.id, expiresAt: { $gt: new Date() } },
+    {
+      _id: req.params.id,
+      ...req.owner,
+      expiresAt: { $gt: new Date() },
+    },
     { _id: 0, step: 1 },
   ).lean();
 
@@ -116,7 +136,10 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
   async function setStep(step) {
     if (progressId) {
-      await AnalysisProgress.updateOne({ _id: progressId }, { $set: { step } });
+      await AnalysisProgress.updateOne(
+        { _id: progressId, ...req.owner },
+        { $set: { step } },
+      );
     }
   }
 
@@ -133,7 +156,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
     const repoUrl = url.replace(/\/$/, "");
     const repo = await Repository.findOneAndUpdate(
-      { url: repoUrl },
+      { url: repoUrl, ...req.owner },
       {
         $set: {
           status: "Completed",
@@ -212,7 +235,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
       ],
     };
     await Analysis.updateOne(
-      { "repository.id": repo.id },
+      { "repository.id": repo.id, ...req.owner },
       { $set: analysis },
       { upsert: true, runValidators: true },
     );
@@ -474,7 +497,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
   if (res.destroyed) return;
   const repo = await Repository.findOneAndUpdate(
-    { url: data.html_url },
+    { url: data.html_url, ...req.owner },
     {
       $set: {
         name: data.name,
@@ -508,7 +531,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
   };
 
   await Analysis.updateOne(
-    { "repository.id": repo.id },
+    { "repository.id": repo.id, ...req.owner },
     { $set: analysis },
     { upsert: true, runValidators: true },
   );
@@ -526,7 +549,7 @@ app.get("/api/repositories/:id/analysis", async (req, res) => {
   }
 
   const analysis = await Analysis.findOne(
-    { "repository.id": id },
+    { "repository.id": id, ...req.owner },
     { _id: 0, __v: 0 },
   ).lean();
 
