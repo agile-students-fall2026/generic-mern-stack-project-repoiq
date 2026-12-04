@@ -7,16 +7,24 @@ const router = express.Router()
 
 router.post("/signup", async (req, res) => {
     try {
-        const { name, username, email, password, securityAnswer } = req.body
+        const { name, username = name, email, password, securityAnswer } = req.body
 
         if (!name || !username || !email || !password || !securityAnswer) {
-            return res.status(400).json({ error: "All fields are required" })
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required",
+                error: "All fields are required",
+            })
         }
 
         const existingUser = await User.findOne({ email: email.toLowerCase() })
 
         if (existingUser) {
-            return res.status(409).json({ error: "Email already registered" })
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered",
+                error: "Email already registered",
+            })
         }
 
         const passwordHash = await bcrypt.hash(password, 12)
@@ -35,20 +43,30 @@ router.post("/signup", async (req, res) => {
             { expiresIn: "1h" }
         )
         res.status(201).json({
+            success: true,
             message: "Signup successful",
             token,
             user: {
                 id: user._id,
+                name: user.name,
                 username: user.username,
                 email: user.email
             }
         })
     } catch (err) {
         if (err.code === 11000) {
-            return res.status(409).json({ error: "Email already registered" })
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered",
+                error: "Email already registered",
+            })
         }
 
-        res.status(500).json({ error: "Signup failed" })
+        return res.status(500).json({
+            success: false,
+            message: "Signup failed",
+            error: "Signup failed",
+        })
     }
 })
 
@@ -57,14 +75,22 @@ router.post("/login", async (req, res) => {
         const { email, password } = req.body
 
         if (!email || !password) {
-            return res.status(400).json({ error: "Email and password are required" })
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required",
+                error: "Email and password are required",
+            })
         }
 
         const user = await User.findOne({ email: email.toLowerCase() })
         const validPassword = user && await bcrypt.compare(password, user.passwordHash)
 
         if (!validPassword) {
-            return res.status(401).json({ error: "Invalid email or password" })
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password",
+                error: "Invalid email or password",
+                })
         }
 
         const token = jwt.sign(
@@ -74,16 +100,22 @@ router.post("/login", async (req, res) => {
         )
 
         res.json({
+            success: true,
             message: "Login successful",
             token,
             user: {
                 id: user._id,
+                name: user.name,
                 username: user.username,
                 email: user.email
             }
         })
     } catch (err) {
-        res.status(500).json({ error: "Login failed" })
+        return res.status(500).json({
+            success: false,
+            message: "Login failed",
+            error: "Login failed",
+        })
     }
 })
 
