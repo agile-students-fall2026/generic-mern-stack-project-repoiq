@@ -7,7 +7,7 @@ const cors = require("cors");
 const app = express();
 const filePath = require("path");
 const mapData = require("./data/mapData");
-const { body, validationResult } = require("express-validator");
+const validation = require("./validation");
 const User = require("./models/User");
 const Repository = require("./models/Repository");
 const Analysis = require("./models/Analysis");
@@ -21,14 +21,14 @@ app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 
 app.get("/api/repositories", async (req, res) => {
-  const repos = await Repository.find({}, {_id: 0, __v: 0}).lean();
+  const repos = await Repository.find({}, { _id: 0, __v: 0 }).lean();
   res.json(repos);
 });
 
 app.get("/api/repositories/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id)) {
-    return res.status(404).json({ error: "Repository not found"});
+    return res.status(404).json({ error: "Repository not found" });
   }
   const repo = await Repository.findOne({ id }, { _id: 0, __v: 0 }).lean();
 
@@ -62,7 +62,7 @@ app.delete("/api/repositories/:id", async (req, res) => {
   res.json({ success: true });
 });
 
-app.post("/api/repositories", async (req, res) => {
+app.post("/api/repositories", validation.repository, async (req, res) => {
   const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
   if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
     return res.status(400).json({ error: "Invalid GitHub URL" });
@@ -81,21 +81,21 @@ app.post("/api/repositories", async (req, res) => {
     url: repo.url,
     language: repo.language,
     updated: repo.updated,
-    status: repo.status
+    status: repo.status,
   });
 });
 
 app.get("/api/analysis-progress/:id", async (req, res) => {
   const progress = await AnalysisProgress.findOne(
     { _id: req.params.id, expiresAt: { $gt: new Date() } },
-    { _id: 0, step: 1},
-  ).lean()
+    { _id: 0, step: 1 },
+  ).lean();
 
   if (!progress) return res.status(404).json({});
   res.json(progress);
 });
 
-app.post("/api/repositories/analyze", async (req, res) => {
+app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
   const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
   if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
     return res.status(400).json({ error: "Invalid GitHub URL" });
@@ -214,7 +214,7 @@ app.post("/api/repositories/analyze", async (req, res) => {
     await Analysis.updateOne(
       { "repository.id": repo.id },
       { $set: analysis },
-      { upsert: true, runValidators: true},
+      { upsert: true, runValidators: true },
     );
     return res.json(analysis);
   }
@@ -519,27 +519,10 @@ app.get("/api/map", (req, res) => {
   res.json(mapData);
 });
 
-app.post(
-  "/api/login",
-  [
-    body("email").isString().bail().trim().isEmail(),
-    body("password").isString().bail().notEmpty(),
-  ],
-  (req, res, next) => {
-    if (!validationResult(req).isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        message: "Please enter a valid email and your password.",
-      });
-    }
-    next();
-  },
-);
-
 app.get("/api/repositories/:id/analysis", async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id)) {
-    return res.status(404).json({ error: "Analysis not found"});
+    return res.status(404).json({ error: "Analysis not found" });
   }
 
   const analysis = await Analysis.findOne(
@@ -554,7 +537,7 @@ app.get("/api/repositories/:id/analysis", async (req, res) => {
   res.json(analysis);
 });
 
-app.post("/api/reset-password", async (req, res) => {
+app.post("/api/reset-password", validation.resetPassword, async (req, res) => {
   const { email, securityAnswer, newPassword } = req.body;
 
   if (!email || !securityAnswer || !newPassword) {
@@ -563,7 +546,7 @@ app.post("/api/reset-password", async (req, res) => {
       message: "Please fill in all fields.",
     });
   }
-  
+
   const user = await User.findOne({ email: email.trim().toLowerCase() });
   const answer = securityAnswer.trim().toLowerCase();
 
@@ -581,7 +564,6 @@ app.post("/api/reset-password", async (req, res) => {
     success: true,
     message: "Your password has been reset. You can now log in.",
   });
-
 });
 
 app.post("/api/auth/github", (req, res) => {
@@ -630,5 +612,5 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
-app.use(["/api/auth", "/api"], authRoutes)
+app.use(["/api/auth", "/api"], authRoutes);
 module.exports = app;
