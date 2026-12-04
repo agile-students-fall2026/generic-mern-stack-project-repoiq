@@ -21,8 +21,12 @@ import ForgotPassword from "./features/ForgotPassword.jsx";
 function App() {
   const [user, setUser] = useState(() => {
     const token = sessionStorage.getItem("token");
-    const savedUser = sessionStorage.getItem("user");
-    return token && savedUser ? JSON.parse(savedUser) : null;
+    if (!token || token === "undefined" || token === "null") return null;
+    try {
+      return JSON.parse(sessionStorage.getItem("user"));
+    } catch {
+      return null;
+    }
   });
   const [repositories, setRepositories] = useState([]);
   const [selectedResult, setSelectedResult] = useState(null);

@@ -36,7 +36,9 @@ function InteractiveMap({
       setSelectedRepository(data.repository.name);
     }
 
-    loadMap();
+    loadMap().catch((error) => {
+      if (error.name !== "AbortError") console.error(error);
+    });
   }, []);
 
   const colors = {
