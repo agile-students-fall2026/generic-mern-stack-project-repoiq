@@ -3,7 +3,6 @@ import BackButton from "./BackButton.jsx";
 import NavBar from "./NavBar.jsx";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import "./InteractiveMap.css";
-import { authFetch } from "../api.js";
 
 function InteractiveMap({
   setPage,
@@ -11,35 +10,15 @@ function InteractiveMap({
   analysis,
   highlightedResult,
   onViewComponent,
+  repositories = [],
+  onSelectRepository,
 }) {
   const [zoom, setZoom] = useState(1);
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState("");
-  const [selectedRepository, setSelectedRepository] = useState("");
   const [nodeType, setNodeType] = useState("All");
-  const [repository, setRepository] = useState(null);
-  const [sampleRepositories, setSampleRepositories] = useState([]);
-  const [nodes, setNodes] = useState([]);
-  const [connections, setConnections] = useState([]);
-
-  useEffect(() => {
-    async function loadMap() {
-      const response = await authFetch("/api/map");
-      const data = await response.json();
-
-      setRepository(data.repository);
-      setSampleRepositories(data.sampleRepositories);
-      setNodes(data.nodes);
-      setConnections(data.connections);
-      setSelectedRepository(data.repository.name);
-    }
-
-    loadMap().catch((error) => {
-      if (error.name !== "AbortError") console.error(error);
-    });
-  }, []);
 
   const colors = {
     Repository: "#d7e5ff",
@@ -48,12 +27,8 @@ function InteractiveMap({
     Function: "#ffeaef",
     Class: "#defbfb",
   };
-  let repoNodes = nodes.filter((node) => node.repo === selectedRepository);
-  let repoConnections = connections.filter(
-    (connection) =>
-      repoNodes.find((node) => node.id === connection.from) &&
-      repoNodes.find((node) => node.id === connection.to),
-  );
+  let repoNodes = [];
+  let repoConnections = [];
   if (analysis) {
     let mapRadius = 225;
 
@@ -118,12 +93,6 @@ function InteractiveMap({
       repoNodes.some((node) => node.id === connection.to),
   );
 
-  function handleRepositoryChange(e) {
-    setSelectedRepository(e.target.value);
-    setSelected(null);
-    setSearch("");
-  }
-
   function selectNode(node) {
     setSelected(node);
     setX(zoom * (175 - node.x));
@@ -148,21 +117,50 @@ function InteractiveMap({
     );
   }
 
-  if (selectedRepo && !analysis) {
+  const repositoryPicker = (
+    <select
+      value={selectedRepo?.id ?? ""}
+      onChange={(e) => {
+        const repo = repositories.find(
+          (repo) => String(repo.id) === e.target.value,
+        );
+
+        if (repo) onSelectRepository(repo);
+      }}
+    >
+      <option value="" disabled>
+        Select an analyzed repository
+      </option>
+
+      {repositories
+        .filter((repo) => repo.status === "Completed")
+        .map((repo) => (
+          <option key={repo.id} value={repo.id}>
+            {repo.name}
+          </option>
+        ))}
+    </select>
+  );
+
+  if (!analysis) {
     return (
       <div className="phone">
         <header className="add-header">
-          <BackButton setPage={setPage} to="repository-details" />
+          <BackButton
+            setPage={setPage}
+            to={selectedRepo ? "repository-details" : "home"}
+          />
           <h1>Code Map</h1>
         </header>
-        <p>Analyze this repository first.</p>
+        {repositoryPicker}
+        <p>
+          {selectedRepo
+            ? "Analyze this repository first."
+            : "Select a repository and run an analysis."}
+        </p>
         <NavBar setPage={setPage} />
       </div>
     );
-  }
-
-  if (!repository) {
-    return <p>Loading map...</p>;
   }
 
   return (
@@ -172,18 +170,9 @@ function InteractiveMap({
           setPage={setPage}
           to={selectedRepo ? "repository-details" : "home"}
         />
-        <h1>{analysis ? analysis.repository.name : selectedRepository}</h1>
+        <h1>{analysis.repository.name}</h1>
       </header>
-      {!analysis && (
-        <select value={selectedRepository} onChange={handleRepositoryChange}>
-          <option value={repository.name}>{repository.name}</option>
-          {sampleRepositories.map((repo) => (
-            <option key={repo.id} value={repo.name}>
-              {repo.name}
-            </option>
-          ))}
-        </select>
-      )}
+      {repositoryPicker}
       <input
         placeholder="Search in codebase..."
         value={search}

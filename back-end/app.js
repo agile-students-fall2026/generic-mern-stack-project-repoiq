@@ -1,12 +1,10 @@
 const express = require("express");
 const parser = require("@babel/parser");
 const traverse = require("@babel/traverse").default;
-const { setTimeout: wait } = require("node:timers/promises");
 const path = require("node:path").posix;
 const cors = require("cors");
 const app = express();
 const filePath = require("path");
-const mapData = require("./data/mapData");
 const validation = require("./validation");
 const User = require("./models/User");
 const Repository = require("./models/Repository");
@@ -148,101 +146,6 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
   const parts = url.split("/");
   const owner = parts[3];
   const name = parts[4];
-
-  if (process.env.REPOIQ_LIVE_GITHUB !== "1") {
-    for (let step = 0; step <= 4; step++) {
-      await setStep(step);
-      await wait(750);
-      if (res.destroyed) return;
-    }
-
-    const repoUrl = url.replace(/\/$/, "");
-    const repo = await Repository.findOneAndUpdate(
-      { url: repoUrl, ...req.owner },
-      {
-        $set: {
-          status: "Completed",
-          updated: "Just now",
-        },
-        $setOnInsert: {
-          name,
-          language: "JavaScript",
-        },
-      },
-      {
-        upsert: true,
-        new: true,
-        runValidators: true,
-        projection: { _id: 0, __v: 0 },
-      },
-    ).lean();
-
-    const analysis = {
-      analyzedAt: new Date().toISOString(),
-      repository: {
-        ...repo,
-        defaultBranch: "main",
-        files: 2,
-        functions: 2,
-        classes: 1,
-        relationships: 4,
-      },
-      nodes: [
-        {
-          id: "main.js",
-          name: "main.js",
-          path: "main.js",
-          type: "File",
-          usedBy: ["test.js"],
-          functions: [
-            { name: "foo", startLine: 1 },
-            { name: "baz", startLine: 3 },
-          ],
-          classes: [{ name: "Bar", startLine: 5 }],
-        },
-        {
-          id: "test.js",
-          name: "test.js",
-          path: "test.js",
-          type: "File",
-          imports: ["./main.js"],
-        },
-        {
-          id: "foo",
-          name: "foo",
-          path: "main.js",
-          type: "Function",
-          startLine: 1,
-        },
-        {
-          id: "baz",
-          name: "baz",
-          path: "main.js",
-          type: "Function",
-          startLine: 3,
-        },
-        {
-          id: "Bar",
-          name: "Bar",
-          path: "main.js",
-          type: "Class",
-          startLine: 5,
-        },
-      ],
-      connections: [
-        { from: "test.js", to: "main.js", type: "import" },
-        { from: "main.js", to: "foo", type: "contains" },
-        { from: "main.js", to: "baz", type: "contains" },
-        { from: "main.js", to: "Bar", type: "contains" },
-      ],
-    };
-    await Analysis.updateOne(
-      { "repository.id": repo.id, ...req.owner },
-      { $set: { ...analysis, ...req.owner } },
-      { upsert: true, runValidators: true },
-    );
-    return res.json(analysis);
-  }
 
   const response = await fetch(`https://api.github.com/repos/${owner}/${name}`);
 
@@ -538,10 +441,6 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
     { upsert: true, runValidators: true },
   );
   return res.json(analysis);
-});
-
-app.get("/api/map", (req, res) => {
-  res.json(mapData);
 });
 
 app.get("/api/repositories/:id/analysis", async (req, res) => {
