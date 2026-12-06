@@ -19,7 +19,7 @@ app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 app.use(
-  ["/api/repositories", "/api/analysis-progress", "/api/profile", "/api/map"],
+  ["/api/repositories", "/api/analysis-progress", "/api/profile"],
   requireAuth,
 );
 app.get("/api/repositories", async (req, res) => {
@@ -77,11 +77,7 @@ app.delete("/api/repositories/:id", async (req, res) => {
 });
 
 app.post("/api/repositories", validation.repository, async (req, res) => {
-  const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
-  if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
-    return res.status(400).json({ error: "Invalid GitHub URL" });
-  }
-
+  const url = req.body.url;
   const name = url.replace(/\/$/, "").split("/").pop();
 
   const repo = await Repository.create({
@@ -115,16 +111,9 @@ app.get("/api/analysis-progress/:id", async (req, res) => {
 });
 
 app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
-  const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
-  if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
-    return res.status(400).json({ error: "Invalid GitHub URL" });
-  }
+  const url = req.body.url;
 
   const { progressId } = req.body;
-
-  if (progressId !== undefined && typeof progressId !== "string") {
-    return res.status(400).json({ error: "Invalid progress ID" });
-  }
 
   if (progressId) {
     await AnalysisProgress.create({
