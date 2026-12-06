@@ -2,23 +2,20 @@ import { assert } from "chai";
 import request from "supertest";
 import app from "../app.js";
 
-describe("GET /api/map", () => {
-  it("returns the sample map data", async () => {
-    const res = await request(app).get("/api/map");
+describe("Map data", () => {
+  it("returns 401 when the user is not logged in", async () => {
+    const res = await request(app).get("/api/repositories/123/analysis");
 
-    assert.equal(res.status, 200);
-    assert.equal(res.body.repository.name, "repo-iq");
-    assert.isAbove(res.body.nodes.length, 0);
-    assert.equal(res.body.sampleRepositories.length, 3);
+    assert.equal(res.status, 401);
+    assert.equal(res.body.message, "Please log in again.");
   });
 
-  it("only connects nodes that exist", async () => {
-    const res = await request(app).get("/api/map");
-    const ids = res.body.nodes.map((node) => node.id);
+  it("returns 401 when the token is not valid", async () => {
+    const res = await request(app)
+      .get("/api/repositories/123/analysis")
+      .set("Authorization", "Bearer faketoken");
 
-    for (const connection of res.body.connections) {
-      assert.include(ids, connection.from);
-      assert.include(ids, connection.to);
-    }
+    assert.equal(res.status, 401);
+    assert.equal(res.body.message, "Please log in again.");
   });
 });
