@@ -1,17 +1,20 @@
 const { body, validationResult } = require("express-validator");
 
-function text(field) {
+function text(field, label) {
   return body(field)
+    .exists()
+    .withMessage(label + " is required.")
+    .bail()
     .isString()
-    .withMessage(field + " must be text.")
+    .withMessage(label + " must be text.")
     .bail()
     .trim()
     .notEmpty()
-    .withMessage(field + " is required.");
+    .withMessage(label + " is required.");
 }
 
 function email() {
-  return text("email")
+  return text("email", "Email")
     .bail()
     .isEmail()
     .withMessage("Enter a valid email address.");
@@ -19,6 +22,9 @@ function email() {
 
 function password(field) {
   return body(field)
+    .exists()
+    .withMessage("Password is required.")
+    .bail()
     .isString()
     .withMessage("Password must be text.")
     .bail()
@@ -49,7 +55,7 @@ function rejectInvalid(req, res, next) {
 }
 
 function repositoryUrl() {
-  return text("url")
+  return text("url", "Repository URL")
     .bail()
     .matches(/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/?$/)
     .withMessage("Enter a GitHub URL like https://github.com/owner/repo.")
@@ -58,11 +64,11 @@ function repositoryUrl() {
 }
 
 exports.signup = [
-  text("name"),
-  text("username").optional(),
+  text("name", "Name"),
+  text("username", "Username").optional(),
   email(),
   password("password"),
-  text("securityAnswer"),
+  text("securityAnswer", "Security answer"),
   rejectInvalid,
 ];
 
@@ -70,6 +76,7 @@ exports.login = [
   email(),
   body("password")
     .isString()
+    .withMessage("Password is required.")
     .bail()
     .notEmpty()
     .withMessage("Password is required."),
@@ -78,7 +85,7 @@ exports.login = [
 
 exports.resetPassword = [
   email(),
-  text("securityAnswer"),
+  text("securityAnswer", "Security answer"),
   password("newPassword"),
   rejectInvalid,
 ];

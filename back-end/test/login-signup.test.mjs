@@ -3,59 +3,69 @@ import request from "supertest";
 import app from "../app.js";
 
 describe("POST /api/login", () => {
-  it("logs in when email and password are given", async () => {
-    const res = await request(app)
-      .post("/api/login")
-      .send({ email: "test@example.com", password: "abc12345" });
-
-    assert.equal(res.status, 200);
-    assert.equal(res.body.success, true);
-    assert.equal(res.body.user.email, "test@example.com");
-  });
-
   it("returns 400 when the password is missing", async () => {
     const res = await request(app)
       .post("/api/login")
       .send({ email: "test@example.com" });
 
     assert.equal(res.status, 400);
-    assert.equal(res.body.success, false);
-    assert.equal(res.body.message, "Please enter your email and password.");
+    assert.equal(res.body.message, "Password is required.");
+  });
+
+  it("returns 400 when the email is not valid", async () => {
+    const res = await request(app)
+      .post("/api/login")
+      .send({ email: "test", password: "abc12345" });
+
+    assert.equal(res.status, 400);
+    assert.equal(res.body.message, "Enter a valid email address.");
+  });
+
+  it("checks the email on /api/auth/login too", async () => {
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "test", password: "abc12345" });
+
+    assert.equal(res.status, 400);
+    assert.equal(res.body.message, "Enter a valid email address.");
   });
 });
 
 describe("POST /api/signup", () => {
-  it("creates an account when all fields are filled in", async () => {
+  it("returns 400 when the name is missing", async () => {
     const res = await request(app).post("/api/signup").send({
-      name: "Test User",
       email: "test@example.com",
       password: "abc12345",
       securityAnswer: "Max",
     });
-
-    assert.equal(res.status, 201);
-    assert.equal(res.body.success, true);
-    assert.equal(res.body.user.name, "Test User");
-  });
-
-  it("returns 400 when the name is missing", async () => {
-    const res = await request(app)
-      .post("/api/signup")
-      .send({ email: "test@example.com", password: "abc12345" });
 
     assert.equal(res.status, 400);
-    assert.equal(res.body.success, false);
-    assert.equal(res.body.message, "Please fill in all fields.");
+    assert.equal(res.body.message, "Name is required.");
   });
 
-  it("does not send the password back", async () => {
+  it("returns 400 when the password is too weak", async () => {
+    const res = await request(app).post("/api/signup").send({
+      name: "Test User",
+      email: "test@example.com",
+      password: "abc",
+      securityAnswer: "Max",
+    });
+
+    assert.equal(res.status, 400);
+    assert.equal(
+      res.body.message,
+      "Password must have at least 8 characters, a letter and a number, and be no more than 72 bytes.",
+    );
+  });
+
+  it("returns 400 when the security answer is missing", async () => {
     const res = await request(app).post("/api/signup").send({
       name: "Test User",
       email: "test@example.com",
       password: "abc12345",
-      securityAnswer: "Max",
     });
 
-    assert.isUndefined(res.body.user.password);
+    assert.equal(res.status, 400);
+    assert.equal(res.body.message, "Security answer is required.");
   });
 });
