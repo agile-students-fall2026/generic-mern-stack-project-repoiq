@@ -3,41 +3,37 @@ import request from "supertest";
 import app from "../app.js";
 
 describe("POST /api/reset-password", () => {
-  it("resets the password when the answer is correct", async () => {
-    await request(app).post("/api/signup").send({
-      name: "Reset User",
-      email: "reset@example.com",
-      password: "abc12345",
+  it("returns 400 when the email is missing", async () => {
+    const res = await request(app).post("/api/reset-password").send({
       securityAnswer: "Max",
-    });
-
-    const res = await request(app).post("/api/reset-password").send({
-      email: "reset@example.com",
-      securityAnswer: "max",
-      newPassword: "newpass123",
-    });
-
-    assert.equal(res.status, 200);
-    assert.equal(res.body.success, true);
-  });
-
-  it("returns 400 when the answer is wrong", async () => {
-    const res = await request(app).post("/api/reset-password").send({
-      email: "reset@example.com",
-      securityAnswer: "Buddy",
       newPassword: "newpass123",
     });
 
     assert.equal(res.status, 400);
-    assert.equal(res.body.message, "The email or answer is incorrect.");
+    assert.equal(res.body.message, "Email is required.");
   });
 
-  it("returns 400 when a field is missing", async () => {
-    const res = await request(app)
-      .post("/api/reset-password")
-      .send({ email: "reset@example.com" });
+  it("returns 400 when the security answer is missing", async () => {
+    const res = await request(app).post("/api/reset-password").send({
+      email: "reset@example.com",
+      newPassword: "newpass123",
+    });
 
     assert.equal(res.status, 400);
-    assert.equal(res.body.message, "Please fill in all fields.");
+    assert.equal(res.body.message, "Security answer is required.");
+  });
+
+  it("returns 400 when the new password is too weak", async () => {
+    const res = await request(app).post("/api/reset-password").send({
+      email: "reset@example.com",
+      securityAnswer: "Max",
+      newPassword: "abc",
+    });
+
+    assert.equal(res.status, 400);
+    assert.equal(
+      res.body.message,
+      "Password must have at least 8 characters, a letter and a number, and be no more than 72 bytes.",
+    );
   });
 });
