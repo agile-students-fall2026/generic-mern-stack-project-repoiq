@@ -27,13 +27,7 @@ app.use(
   ["/api/repositories", "/api/analysis-progress", "/api/profile"],
   requireAuth,
 );
-app.use((err, req, res, next) => {
-  console.error(err);
-  if (res.headersSent) return next(err);
-  res
-    .status(err.code === 11000 ? 409 : 500)
-    .json({ error: "Something went wrong." });
-});
+
 app.get("/api/repositories", async (req, res) => {
   const repos = await Repository.find(
     { ...req.owner },
@@ -148,9 +142,12 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
   const owner = parts[3];
   const name = parts[4];
 
-  const response = fetch(`https://api.github.com/repos/${owner}/${name}`, {
-    headers: githubHeaders(),
-  });
+  const response = await fetch(
+    `https://api.github.com/repos/${owner}/${name}`,
+    {
+      headers: githubHeaders(),
+    },
+  );
 
   const data = await response.json();
 
@@ -527,4 +524,12 @@ app.get("/api/profile", (req, res) => {
 });
 
 app.use(["/api/auth", "/api"], authRoutes);
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res
+    .status(err.code === 11000 ? 409 : 500)
+    .json({ error: "Something went wrong." });
+});
 module.exports = app;

@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const repositorySchema = new mongoose.Schema({
   id: {
     type: Number,
+    unique: true,
     default: Date.now,
   },
   name: {
@@ -17,9 +18,10 @@ const repositorySchema = new mongoose.Schema({
     default: "Unknown",
   },
   updated: {
-    type: String,
-    default: "Just now",
+    type: Date,
+    default: Date.now,
   },
+  description: { type: String, default: "" },
   status: {
     type: String,
     default: "Pending",
@@ -31,4 +33,6 @@ const repositorySchema = new mongoose.Schema({
     index: true,
   },
 });
+
+repositorySchema.index({ userId: 1, url: 1 }, { unique: true });
 module.exports = mongoose.model("Repository", repositorySchema);
