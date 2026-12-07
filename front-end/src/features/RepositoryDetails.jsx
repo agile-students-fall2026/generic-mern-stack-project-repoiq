@@ -16,6 +16,8 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
       .catch((err) => console.error(err));
   }, [selectedRepo?.id]);
 
+  const updated = repo?.updated || selectedRepo?.updated;
+
   return (
     <div className="repository-details">
       <header className="add-header">
@@ -24,15 +26,10 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
       </header>
       <h3>{repo?.name || selectedRepo?.name || "No repository selected"}</h3>
       <div className="list-item">
-        <p>
-          Language:{" "}
-          {new Date(
-            repo?.updated || selectedRepo?.updated,
-          ).toLocaleDateString()}
-        </p>
+        <p>Language: {repo?.language || selectedRepo?.language || "Unknown"}</p>
         <p>
           Last updated:{" "}
-          {repo?.updated || selectedRepo?.updated || "Not specified"}
+          {updated ? new Date(updated).toLocaleDateString() : "Not specified"}
         </p>
         <p>
           Analysis status: {repo?.status || selectedRepo?.status || "Unknown"}
@@ -76,7 +73,11 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
           Search Repository
         </button>
       </div>
-      <p>Repository description goes here.</p>
+      <p>
+        {repo?.description ||
+          selectedRepo?.description ||
+          "No description provided."}
+      </p>
       <NavBar setPage={setPage} />
     </div>
   );
