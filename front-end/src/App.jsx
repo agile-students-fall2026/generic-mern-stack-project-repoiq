@@ -162,7 +162,7 @@ function App() {
             setStep((previous) => Math.max(previous, data.step));
           }
         }
-      } catch (error) {}
+      } catch {}
     }, 500);
     try {
       const response = await authFetch("/api/repositories/analyze", {

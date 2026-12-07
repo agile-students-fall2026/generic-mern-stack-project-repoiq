@@ -1,0 +1,4 @@
+{
+  "require": ["test/helpers/setup.mjs"],
+  "timeout": 10000
+}

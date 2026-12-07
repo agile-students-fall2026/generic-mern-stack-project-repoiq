@@ -26,7 +26,9 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
       <div className="list-item">
         <p>
           Language:{" "}
-          {repo?.language || selectedRepo?.language || "Not specified"}
+          {new Date(
+            repo?.updated || selectedRepo?.updated,
+          ).toLocaleDateString()}
         </p>
         <p>
           Last updated:{" "}
