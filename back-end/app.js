@@ -523,6 +523,30 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
+app.patch("/api/profile", async (req, res) => {
+  const { name, bio } = req.body || {};
+
+  if (typeof name !== "string" || !name.trim()) {
+    return res.status(400).json({ message: "Please enter a display name."});
+  }
+
+  if (typeof bio !== "string") {
+    return res.status(400).json({ message: "Bio must be text." });
+  }
+
+  const profile = await User.findByIdAndUpdate(
+    req.user._id,
+    { name: name.trim(), bio: bio.trim() },
+    { new: true, runValidators: true }
+  ).select("name username email bio");
+
+  if (!profile) {
+    return res.status(404).json({ message: "Profile not found." });
+  }
+
+  res.json({ ...profile.toObject(), image: "/images/profile.png" });
+});
+
 app.use(["/api/auth", "/api"], authRoutes);
 
 app.use((err, req, res, next) => {
