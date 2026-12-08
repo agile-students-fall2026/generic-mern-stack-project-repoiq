@@ -31,7 +31,8 @@ p {
   margin: 0;
 }
 
-input {
+input,
+.profile textarea {
   display: block;
   width: 100%;
   box-sizing: border-box;
