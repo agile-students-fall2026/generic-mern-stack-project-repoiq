@@ -43,8 +43,8 @@ function Profile({ setPage, user, setUser, onLogout }) {
   return (
     <div className="phone">
       <header className="add-header">
-        <BackButton setPage={setPage} to="home" />
-        <h1>My Profile</h1>
+        {!draft && <BackButton setPage={setPage} to="home" />}
+        <h1>{draft ? "Edit Profile" : "My Profile"}</h1>
       </header>
 
       <div className="profile">
