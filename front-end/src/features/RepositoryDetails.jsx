@@ -73,13 +73,11 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis, rem
           Search Repository
         </button>
         <button
-          className="primary"
+          className="outline remove-repository"
           type="button"
           onClick={() => {
-            if (
-              window.confirm("Are you sure you want to remove this repository?")
-            ) {
-              removeCompletedRepository(repository.id);
+            if (window.confirm(`Remove ${selectedRepo.name} from RepoIQ?`)) {
+              removeCompletedRepository(selectedRepo.id);
             }
           }}
         >
