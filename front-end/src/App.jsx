@@ -423,6 +423,7 @@ function App() {
         selectedRepo={selectedRepo}
         repoBack={repoBack}
         startAnalysis={startAnalysis}
+        removeCompletedRepository={removeCompletedRepository}
       />
     );
   }
