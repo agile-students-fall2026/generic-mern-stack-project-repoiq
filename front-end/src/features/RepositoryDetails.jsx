@@ -63,7 +63,7 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis, rem
             }
           }}
         >
-          Re-Analyse
+          Re-Analyze
         </button>
         <button
           className="outline"
