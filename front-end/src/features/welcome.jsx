@@ -5,7 +5,7 @@ import visualiser from "../assets/visualiser.png";
 function Welcome({ setPage }) {
   return (
     <div className="welcome">
-      <img src={logo} className="welcome-logo" />
+      <img src={logo} className="welcome-logo" alt="RepoIQ logo" />
 
       <h1>Understand any codebase faster</h1>
 
