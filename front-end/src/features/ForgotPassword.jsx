@@ -68,6 +68,7 @@ function ForgotPassword({ setPage }) {
         value={newPassword}
         onChange={(e) => setNewPassword(e.target.value)}
       />
+      <p>At least 8 characters with a number and a letter</p>
       {message && <p className="add-error">{message}</p>}
       <button className="primary" onClick={handleSubmit}>
         Reset password
