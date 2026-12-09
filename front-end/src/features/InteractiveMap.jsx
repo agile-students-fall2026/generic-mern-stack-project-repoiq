@@ -292,7 +292,12 @@ function InteractiveMap({
           <button onClick={() => setZoom(Math.max(0.2, zoom - 0.2))}>
             <Minus size={18} />
           </button>
-          <button onClick={() => setZoom(1)}>
+          <button 
+            onClick={() => {
+              setZoom(1);
+              setX(0);
+              setY(0);
+            }}>
             <RotateCcw size={18} />
           </button>
         </div>

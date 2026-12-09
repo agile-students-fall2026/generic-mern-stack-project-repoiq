@@ -6,7 +6,6 @@ import { CodeXml } from "lucide-react";
 function AnalysisResults({
   setPage,
   selectedRepo,
-  removeCompletedRepository,
   analysis,
   startAnalysis,
 }) {
@@ -81,19 +80,6 @@ function AnalysisResults({
           onClick={() => startAnalysis(analysis.repository.url)}
         >
           Re-Analyze
-        </button>
-        <button
-          className="outline"
-          type="button"
-          onClick={() => {
-            if (
-              window.confirm("Are you sure you want to remove this repository?")
-            ) {
-              removeCompletedRepository(repository.id);
-            }
-          }}
-        >
-          Remove Repository
         </button>
       </div>
 

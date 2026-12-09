@@ -5,6 +5,7 @@
   margin: 12px auto;
   background: #fafbfe;
   border: 1px solid #e5e8f0;
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -63,6 +64,8 @@
   padding: 12px;
   font-size: 13px;
   border: 1px solid #e5e8f0;
+  border-radius: 8px;
+  background: #fafbfe;
 }
 
 .details h3 {

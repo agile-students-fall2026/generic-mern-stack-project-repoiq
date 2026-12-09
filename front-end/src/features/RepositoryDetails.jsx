@@ -4,7 +4,7 @@ import NavBar from "./NavBar.jsx";
 import { useState, useEffect } from "react";
 import { authFetch } from "../api.js";
 
-function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
+function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis, removeCompletedRepository }) {
   const [repo, setRepo] = useState(null);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
             }
           }}
         >
-          Re-Analyse
+          Re-Analyze
         </button>
         <button
           className="outline"
@@ -71,6 +71,17 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
           onClick={() => setPage("searchresult")}
         >
           Search Repository
+        </button>
+        <button
+          className="outline remove-repository"
+          type="button"
+          onClick={() => {
+            if (window.confirm(`Remove ${selectedRepo.name} from RepoIQ?`)) {
+              removeCompletedRepository(selectedRepo.id);
+            }
+          }}
+        >
+          Remove Repository
         </button>
       </div>
       <p>

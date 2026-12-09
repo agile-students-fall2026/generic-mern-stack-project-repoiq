@@ -423,6 +423,7 @@ function App() {
         selectedRepo={selectedRepo}
         repoBack={repoBack}
         startAnalysis={startAnalysis}
+        removeCompletedRepository={removeCompletedRepository}
       />
     );
   }
@@ -440,7 +441,7 @@ function App() {
   }
 
   if (page === "profile") {
-    return <Profile setPage={setPage} user={user} onLogout={handleLogout} />;
+    return <Profile setPage={setPage} user={user} setUser={setUser} onLogout={handleLogout} />;
   }
 
   if (page === "forgot-password") {

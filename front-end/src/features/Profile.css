@@ -19,3 +19,8 @@
 .profile h2 {
   border-bottom: 1px solid #eee;
 }
+
+.profile form label {
+  display: block;
+  text-align: left;
+}
