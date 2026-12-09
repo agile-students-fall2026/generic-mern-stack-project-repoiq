@@ -98,9 +98,7 @@ Reviewers should check correctness, readability, scope, documentation, and testi
 
 ## Local Development Setup
 
-> Complete this section using the actual repository structure and configuration before contributors rely on it.
-
-1. Install Git, Node.js, and npm .
+1. Install Git, Node.js, and npm.
 2. Clone the project and enter its directory:
 
    ```bash
@@ -115,7 +113,13 @@ Reviewers should check correctness, readability, scope, documentation, and testi
    cd ../back-end && npm install
    ```
 
-4. Start the development application by running the back end and front end in two separate terminals:
+4. Create `back-end/.env` from the example file and fill in `MONGODB_URI` and `JWT_SECRET`, as described in [Set Up the Environment](README.md#set-up-the-environment):
+
+   ```bash
+   cp back-end/.env.example back-end/.env
+   ```
+
+5. Start the development application by running the back end and front end in two separate terminals:
 
    ```bash
    # Terminal 1
@@ -125,9 +129,9 @@ Reviewers should check correctness, readability, scope, documentation, and testi
    cd front-end && npm run dev
    ```
 
-5. Open [RepoIQ in your browser](http://localhost:5173) and verify that the RepoIQ home page loads without errors in the browser console.
+6. Open [RepoIQ in your browser](http://localhost:5173) and verify that the RepoIQ home page loads without errors in the browser console.
 
-The backend runs on port 3000 and stores repository data and analysis results in memory. Restarting the backend clears changes made during that session.
+The back end runs on port 3000 and saves users, repositories, and analysis results in MongoDB Atlas, so your data is still there after you restart the back end.
 
 ## Building and Testing
 

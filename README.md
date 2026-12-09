@@ -65,6 +65,27 @@ npm install
 cd ..
 ```
 
+## Set Up the Environment
+
+The back end needs a `back-end/.env` file to connect to the database. Copy the example file:
+
+```bash
+cp back-end/.env.example back-end/.env
+```
+
+Then open `back-end/.env` and fill in the two values:
+
+- `MONGODB_URI` is the connection string for the team's MongoDB Atlas database. Ask the team on Discord for it.
+- `JWT_SECRET` is a long random string that the back end uses to sign login tokens. You can create one with this command:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+MongoDB Atlas only accepts connections from approved IP addresses, so ask a team member with Atlas access to add yours under **Network Access**.
+
+Never commit `back-end/.env`. It is already listed in `.gitignore`.
+
 ## Start the App
 
 Open two terminals in the project folder.
@@ -76,7 +97,7 @@ cd back-end
 node server.js
 ```
 
-You should see `Server running on port 3000`.
+You should see `Connected to MongoDB` and `Server running on port 3000`.
 
 In the second terminal, start the front end:
 
