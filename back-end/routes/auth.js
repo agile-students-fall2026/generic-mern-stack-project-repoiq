@@ -10,14 +10,6 @@ router.post("/signup", validation.signup, async (req, res) => {
   try {
     const { name, username = name, email, password, securityAnswer } = req.body;
 
-    if (!name || !username || !email || !password || !securityAnswer) {
-      return res.status(400).json({
-        success: false,
-        message: "All fields are required",
-        error: "All fields are required",
-      });
-    }
-
     const existingUser = await User.findOne({ email: email.toLowerCase() });
 
     if (existingUser) {
@@ -77,14 +69,6 @@ router.post("/signup", validation.signup, async (req, res) => {
 router.post("/login", validation.login, async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required",
-        error: "Email and password are required",
-      });
-    }
 
     const user = await User.findOne({ email: email.toLowerCase() });
     const validPassword =
