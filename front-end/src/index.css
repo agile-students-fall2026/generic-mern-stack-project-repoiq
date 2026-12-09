@@ -394,3 +394,14 @@ a.outline {
   margin-bottom: 16px;
   color: var(--muted);
 }
+
+.complete .repository {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+button.outline.remove-repository {
+  color: #a34b4b;
+  border-color: currentColor;
+}

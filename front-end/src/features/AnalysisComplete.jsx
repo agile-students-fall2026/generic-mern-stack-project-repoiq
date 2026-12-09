@@ -33,7 +33,7 @@ function AnalysisComplete({ setPage, analysis, removeCompletedRepository }) {
       </button>
 
       <button
-        className="outline"
+        className="outline remove-repository"
         onClick={() => removeCompletedRepository(analysis.repository.id)}
       >
         Remove Repository

@@ -19,8 +19,3 @@
   border: 1px solid #888;
   cursor: pointer;
 }
-
-.repository-details .remove-repository {
-  color: #a34b4b;
-  border-color: currentColor;
-}
