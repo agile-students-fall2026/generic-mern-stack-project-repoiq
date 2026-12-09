@@ -48,7 +48,8 @@ function Repositories({
             >
               <p>{repo.name}</p>
               <p className="small">
-                updated {repo.updated} · {repo.language}
+                updated {new Date(repo.updated).toLocaleDateString()} ·{" "}
+                {repo.language}
               </p>
             </li>
           ))}

@@ -64,16 +64,14 @@ function Home({
                 <div>
                   <h4>{repo.name}</h4>
                   <p className="small">
-                    updated {repo.updated} · {repo.language}
+                    updated {new Date(repo.updated).toLocaleDateString()} ·
+                    {repo.language}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-          <button
-            className="outline"
-            onClick={() => setPage("add-repository")}
-          >
+          <button className="outline" onClick={() => setPage("add-repository")}>
             + Add Repository
           </button>
         </>

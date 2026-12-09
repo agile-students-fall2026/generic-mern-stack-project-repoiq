@@ -4,7 +4,7 @@ import NavBar from "./NavBar.jsx";
 import { useState, useEffect } from "react";
 import { authFetch } from "../api.js";
 
-function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
+function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis, removeCompletedRepository }) {
   const [repo, setRepo] = useState(null);
 
   useEffect(() => {
@@ -16,6 +16,8 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
       .catch((err) => console.error(err));
   }, [selectedRepo?.id]);
 
+  const updated = repo?.updated || selectedRepo?.updated;
+
   return (
     <div className="repository-details">
       <header className="add-header">
@@ -24,13 +26,10 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
       </header>
       <h3>{repo?.name || selectedRepo?.name || "No repository selected"}</h3>
       <div className="list-item">
-        <p>
-          Language:{" "}
-          {repo?.language || selectedRepo?.language || "Not specified"}
-        </p>
+        <p>Language: {repo?.language || selectedRepo?.language || "Unknown"}</p>
         <p>
           Last updated:{" "}
-          {repo?.updated || selectedRepo?.updated || "Not specified"}
+          {updated ? new Date(updated).toLocaleDateString() : "Not specified"}
         </p>
         <p>
           Analysis status: {repo?.status || selectedRepo?.status || "Unknown"}
@@ -64,7 +63,7 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
             }
           }}
         >
-          Re-Analyse
+          Re-Analyze
         </button>
         <button
           className="outline"
@@ -73,8 +72,23 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis }) {
         >
           Search Repository
         </button>
+        <button
+          className="outline remove-repository"
+          type="button"
+          onClick={() => {
+            if (window.confirm(`Remove ${selectedRepo.name} from RepoIQ?`)) {
+              removeCompletedRepository(selectedRepo.id);
+            }
+          }}
+        >
+          Remove Repository
+        </button>
       </div>
-      <p>Repository description goes here.</p>
+      <p>
+        {repo?.description ||
+          selectedRepo?.description ||
+          "No description provided."}
+      </p>
       <NavBar setPage={setPage} />
     </div>
   );

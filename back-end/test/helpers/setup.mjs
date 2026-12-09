@@ -1,4 +1,4 @@
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import User from "../../models/User.js";
@@ -11,7 +11,7 @@ export const mochaHooks = {
     this.timeout(60000);
     process.env.JWT_SECRET = "test-secret";
 
-    mongo = await MongoMemoryServer.create();
+    mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     await mongoose.connect(mongo.getUri());
 
     const user = await User.create({

@@ -1,4 +1,3 @@
-const server = require("./app");
 require("dotenv").config();
 const mongoose = require("mongoose");
 const app = require("./app");
@@ -6,25 +5,23 @@ const app = require("./app");
 const port = process.env.PORT || 3000;
 
 async function startServer() {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log("Connected to Mongodb");
-
-    app.listen(port, () => {
-      console.log(`Server running on port ${port}`);
-    });
-  } catch (error) {
-    console.error("Error:", error.message);
+  if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
+    console.error("Missing MONGODB_URI or JWT_SECRET in back-end/.env");
     process.exit(1);
   }
+
+  await mongoose.connect(process.env.MONGODB_URI);
+  console.log("Connected to MongoDB");
+
+  return app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error("Error:", error.message);
+    process.exit(1);
+  });
 }
 
-startServer();
-
-const close = () => {
-  listener.close();
-};
-
-module.exports = {
-  close: close,
-};
+module.exports = { startServer };

@@ -31,7 +31,8 @@ p {
   margin: 0;
 }
 
-input {
+input,
+.profile textarea {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -392,4 +393,15 @@ a.outline {
 .empty-state p {
   margin-bottom: 16px;
   color: var(--muted);
+}
+
+.complete .repository {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+button.outline.remove-repository {
+  color: #a34b4b;
+  border-color: currentColor;
 }

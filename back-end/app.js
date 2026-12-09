@@ -14,14 +14,20 @@ const authRoutes = require("./routes/auth");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const requireAuth = require("./requireAuth");
+const githubHeaders = () =>
+  process.env.GITHUB_TOKEN
+    ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+    : {};
+
 app.use(express.json());
 app.use(cors());
 app.use(express.static(filePath.join(__dirname, "public")));
 app.use(express.static(filePath.join(__dirname, "../front-end/dist")));
 app.use(
-  ["/api/repositories", "/api/analysis-progress", "/api/profile", "/api/map"],
+  ["/api/repositories", "/api/analysis-progress", "/api/profile"],
   requireAuth,
 );
+
 app.get("/api/repositories", async (req, res) => {
   const repos = await Repository.find(
     { ...req.owner },
@@ -77,17 +83,13 @@ app.delete("/api/repositories/:id", async (req, res) => {
 });
 
 app.post("/api/repositories", validation.repository, async (req, res) => {
-  const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
-  if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
-    return res.status(400).json({ error: "Invalid GitHub URL" });
-  }
-
+  const url = req.body.url;
   const name = url.replace(/\/$/, "").split("/").pop();
 
   const repo = await Repository.create({
     ...req.owner,
     name,
-    url: url.replace(/\/$/, ""),
+    url: url.toLowerCase(),
   });
 
   res.status(201).json({
@@ -115,16 +117,9 @@ app.get("/api/analysis-progress/:id", async (req, res) => {
 });
 
 app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
-  const url = typeof req.body?.url === "string" ? req.body.url.trim() : "";
-  if (!url || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(url)) {
-    return res.status(400).json({ error: "Invalid GitHub URL" });
-  }
+  const url = req.body.url;
 
   const { progressId } = req.body;
-
-  if (progressId !== undefined && typeof progressId !== "string") {
-    return res.status(400).json({ error: "Invalid progress ID" });
-  }
 
   if (progressId) {
     await AnalysisProgress.create({
@@ -147,7 +142,12 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
   const owner = parts[3];
   const name = parts[4];
 
-  const response = await fetch(`https://api.github.com/repos/${owner}/${name}`);
+  const response = await fetch(
+    `https://api.github.com/repos/${owner}/${name}`,
+    {
+      headers: githubHeaders(),
+    },
+  );
 
   const data = await response.json();
 
@@ -159,6 +159,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
   const filesResponse = await fetch(
     `https://api.github.com/repos/${owner}/${name}/git/trees/${branch}?recursive=1`,
+    { headers: githubHeaders() },
   );
 
   const filesData = await filesResponse.json();
@@ -213,7 +214,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
   await setStep(1);
   for (const file of sourceFiles) {
     if (res.destroyed) return;
-    const response = await fetch(file.url);
+    const response = await fetch(file.url, { headers: githubHeaders() });
     const data = await response.json();
 
     if (!response.ok) {
@@ -311,6 +312,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
         usedBy: [],
       });
     }
+    file.functions = functions.map(({ code, ...rest }) => rest);
   }
   for (const file of fileNodes) {
     const classes = file.classes || [];
@@ -402,12 +404,13 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
 
   if (res.destroyed) return;
   const repo = await Repository.findOneAndUpdate(
-    { url: data.html_url, ...req.owner },
+    { url: data.html_url.toLowerCase(), ...req.owner },
     {
       $set: {
         name: data.name,
         language: data.language || "Unknown",
-        updated: "Just now",
+        updated: new Date(),
+        description: data.description || "",
         status: "Completed",
       },
     },
@@ -520,5 +523,37 @@ app.get("/api/profile", (req, res) => {
   });
 });
 
+app.patch("/api/profile", async (req, res) => {
+  const { name, bio } = req.body || {};
+
+  if (typeof name !== "string" || !name.trim()) {
+    return res.status(400).json({ message: "Please enter a display name."});
+  }
+
+  if (typeof bio !== "string") {
+    return res.status(400).json({ message: "Bio must be text." });
+  }
+
+  const profile = await User.findByIdAndUpdate(
+    req.user._id,
+    { name: name.trim(), bio: bio.trim() },
+    { new: true, runValidators: true }
+  ).select("name username email bio");
+
+  if (!profile) {
+    return res.status(404).json({ message: "Profile not found." });
+  }
+
+  res.json({ ...profile.toObject(), image: "/images/profile.png" });
+});
+
 app.use(["/api/auth", "/api"], authRoutes);
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res
+    .status(err.code === 11000 ? 409 : 500)
+    .json({ error: "Something went wrong." });
+});
 module.exports = app;
