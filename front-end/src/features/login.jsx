@@ -65,7 +65,7 @@ function Login({ setPage, setUser }) {
         className="forgot-password"
         onClick={() => setPage("forgot-password")}
       >
-        Forgot Password?
+        Forgot password?
       </button>
       {error && <p className="add-error">{error}</p>}
       <button className="primary" onClick={handleLogin}>

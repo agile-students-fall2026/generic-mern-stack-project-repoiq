@@ -62,7 +62,7 @@ function Signup({ setPage, setUser, setRepositories }) {
         <h1>Create an account</h1>
       </header>
 
-      <p className="intro">Join RepoiQ and start exploring any codebase.</p>
+      <p className="intro">Join RepoIQ and start exploring any codebase.</p>
 
       <div className="signup-input-box">
         <User size={18} />
