@@ -126,7 +126,7 @@ To run the back-end tests, run this from the `back-end` folder:
 npm test
 ```
 
-This runs the Mocha and Chai tests and prints a c8 coverage report.
+This runs the Mocha and Chai tests and prints a c8 coverage report. The tests use a temporary MongoDB database in memory, so you don't need a `.env` file to run them. The first run downloads MongoDB once, which can take about a minute.
 
 To check the front-end code for lint errors, run this from the `front-end` folder:
 

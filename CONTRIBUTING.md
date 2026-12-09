@@ -138,3 +138,5 @@ The back end runs on port 3000 and saves users, repositories, and analysis resul
 Run each command from the directory listed below.
 
 From `front-end`, run `npm run build` to build the frontend. From `back-end`, run `node server.js` to start the back-end server and `npm test` to run the backend test suite and generate a coverage report.
+
+The tests start their own temporary MongoDB database with a test user, so they never touch the team's Atlas data and don't need `back-end/.env`. When you add a test for a route that requires login, import `getToken` from `test/helpers/setup.mjs` and send it in the `Authorization` header as `Bearer <token>`.
