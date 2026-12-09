@@ -416,7 +416,7 @@ app.post("/api/repositories/analyze", validation.analysis, async (req, res) => {
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       projection: { _id: 0, __v: 0 },
     },
@@ -493,29 +493,6 @@ app.post("/api/reset-password", validation.resetPassword, async (req, res) => {
   });
 });
 
-// Mock the resend action for the Check Email page; no email is actually sent.
-app.post("/api/resend-email", (req, res) => {
-  const { email, purpose } = req.body;
-  if (!email) {
-    return res.status(400).json({
-      success: false,
-      message: "Missing email",
-    });
-  }
-
-  if (!["signup", "reset"].includes(purpose)) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid email purpose. Expected 'signup' or 'reset'",
-    });
-  }
-
-  res.json({
-    success: true,
-    message: `Simulated ${purpose === "signup" ? "verification" : "password reset"} email for ${email}. No email was sent.`,
-  });
-});
-
 app.get("/api/profile", (req, res) => {
   res.json({
     ...req.user,
@@ -537,7 +514,7 @@ app.patch("/api/profile", async (req, res) => {
   const profile = await User.findByIdAndUpdate(
     req.user._id,
     { name: name.trim(), bio: bio.trim() },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).select("name username email bio");
 
   if (!profile) {
