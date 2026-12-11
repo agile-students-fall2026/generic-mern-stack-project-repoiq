@@ -108,9 +108,9 @@ function Signup({ setPage, setUser, setRepositories }) {
 
       <p className="center">
         Already have an account?{" "}
-        <span className="link" onClick={() => setPage("login")}>
+        <button type="button" onClick={() => setPage("login")}>
           Log in
-        </span>
+        </button>
       </p>
     </div>
   );
