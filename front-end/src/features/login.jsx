@@ -8,19 +8,25 @@ function Login({ setPage, setUser }) {
 
   async function handleLogin(event) {
     event.preventDefault();
-    const response = await fetch("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: password }),
-    });
-    const data = await response.json();
+    setError("");
 
-    if (response.ok && data.success && data.token && data.user) {
-      sessionStorage.setItem("token", data.token);
-      setUser(data.user);
-      setPage("home");
-    } else {
-      setError(data.message);
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password }),
+      });
+      const data = await response.json();
+
+      if (response.ok && data.success && data.token && data.user) {
+        sessionStorage.setItem("token", data.token);
+        setUser(data.user);
+        setPage("home");
+      } else {
+        setError(data.message);
+      }
+    } catch {
+      setError("Couldn't reach the server. Please try again.");
     }
   }
 
