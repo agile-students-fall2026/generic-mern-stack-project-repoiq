@@ -20,15 +20,6 @@
   margin-bottom: 24px;
 }
 
-.btn {
-  width: 80%;
-  padding: 16px;
-  font-size: 16px;
-  border: 1px solid var(--primary);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
 .btn-outline {
   background-color: white;
   color: var(--primary);
