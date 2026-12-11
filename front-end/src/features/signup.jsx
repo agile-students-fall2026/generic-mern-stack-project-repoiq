@@ -9,7 +9,8 @@ function Signup({ setPage, setUser, setRepositories }) {
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [error, setError] = useState("");
 
-  async function handleSignup() {
+  async function handleSignup(event) {
+    event.preventDefault();
     if (password !== confirmPassword) {
       setError("Passwords don't match.");
       return;
@@ -38,7 +39,7 @@ function Signup({ setPage, setUser, setRepositories }) {
   }
 
   return (
-    <div className="signup">
+    <form className="signup" onSubmit={handleSignup}>
       <header className="add-header">
         <BackButton setPage={setPage} to="welcome" />
         <h1>Create an account</h1>
@@ -102,7 +103,7 @@ function Signup({ setPage, setUser, setRepositories }) {
 
       {error && <p className="add-error">{error}</p>}
 
-      <button className="primary" onClick={handleSignup}>
+      <button className="primary" type="submit">
         Sign Up
       </button>
 
@@ -112,7 +113,7 @@ function Signup({ setPage, setUser, setRepositories }) {
           Log in
         </button>
       </p>
-    </div>
+    </form>
   );
 }
 
