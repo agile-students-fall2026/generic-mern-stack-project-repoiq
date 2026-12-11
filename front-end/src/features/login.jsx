@@ -6,7 +6,8 @@ function Login({ setPage, setUser }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  async function handleLogin() {
+  async function handleLogin(event) {
+    event.preventDefault();
     const response = await fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
