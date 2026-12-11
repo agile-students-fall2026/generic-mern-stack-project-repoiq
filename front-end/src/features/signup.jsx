@@ -106,11 +106,6 @@ function Signup({ setPage, setUser, setRepositories }) {
         Sign Up
       </button>
 
-      {/* <p className="center">——— or continue with ———</p> */}
-      {/*      <button className="outline" onClick={handleGitHubSignup}>
-        Continue with GitHub
-      </button> */}
-
       <p className="center">
         Already have an account?{" "}
         <span className="link" onClick={() => setPage("login")}>
