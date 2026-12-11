@@ -140,6 +140,22 @@ li,
   color: var(--muted);
 }
 
+.signup-input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.signup-input-box svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.signup-input-box input {
+  margin-bottom: 0;
+}
+
 .welcome {
   padding-top: 120px;
   text-align: center;
