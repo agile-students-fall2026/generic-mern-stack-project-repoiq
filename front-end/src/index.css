@@ -149,6 +149,11 @@ a.outline {
   box-sizing: border-box;
 }
 
+button.outline:hover,
+a.outline:hover {
+  background: #f0f3fb;
+}
+
 .placeholder-img {
   width: 130px;
   height: 130px;
