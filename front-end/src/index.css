@@ -50,11 +50,13 @@ button {
   background: none;
   color: #3f5fb5;
   font: inherit;
+  cursor: pointer;
 }
 
 button:disabled {
   color: #222;
   font-weight: bold;
+  cursor: pointer;
 }
 
 button.primary {
