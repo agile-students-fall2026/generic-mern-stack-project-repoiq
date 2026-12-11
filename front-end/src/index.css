@@ -63,7 +63,7 @@ button {
 button:disabled {
   color: #222;
   font-weight: bold;
-  cursor: pointer;
+  cursor: default;
 }
 
 button.primary {
