@@ -76,6 +76,7 @@ button.primary:disabled {
 
 .link {
   color: #3f5fb5;
+  cursor: pointer;
 }
 
 .nav {
