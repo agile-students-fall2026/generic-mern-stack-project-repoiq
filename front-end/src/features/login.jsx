@@ -60,9 +60,6 @@ function Login({ setPage, setUser }) {
       <button className="primary" type="submit">
         Log in
       </button>
-      {/* <button className="outline" onClick={handleGitHubLogin}>
-        Continue with GitHub
-      </button> */}
       <p className="center signup-prompt">
         Don't have an account?{" "}
         <button type="button" onClick={() => setPage("signup")}>
