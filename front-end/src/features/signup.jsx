@@ -37,24 +37,6 @@ function Signup({ setPage, setUser, setRepositories }) {
     }
   }
 
-  // async function handleGitHubSignup() {
-  //   try {
-  //     const response = await fetch("/api/auth/github", { method: "POST" });
-  //     const data = await response.json();
-
-  //     if (!response.ok || !data.success) {
-  //       setError(data.message || "Could not sign in with GitHub.");
-  //       return;
-  //     }
-
-  //     setRepositories([]);
-  //     setUser(data.user);
-  //     setPage("home");
-  //   } catch {
-  //     setError("Could not sign in with GitHub.");
-  //   }
-  // }
-
   return (
     <div className="signup">
       <header className="add-header">
