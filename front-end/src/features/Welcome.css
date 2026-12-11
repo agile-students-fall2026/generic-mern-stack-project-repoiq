@@ -20,11 +20,6 @@
   margin-bottom: 24px;
 }
 
-.btn-outline {
-  background-color: white;
-  color: var(--primary);
-}
-
 .btn-gray {
   background-color: var(--primary);
   color: white;
