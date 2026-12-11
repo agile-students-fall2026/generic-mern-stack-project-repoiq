@@ -31,7 +31,7 @@ function Login({ setPage, setUser }) {
   }
 
   return (
-    <div className="login">
+    <form className="login" onSubmit={handleLogin}>
       <header className="add-header">
         <BackButton setPage={setPage} to="welcome" />
         <h1>Log in</h1>
@@ -57,7 +57,7 @@ function Login({ setPage, setUser }) {
         Forgot password?
       </button>
       {error && <p className="add-error">{error}</p>}
-      <button className="primary" onClick={handleLogin}>
+      <button className="primary" type="submit">
         Log in
       </button>
       {/* <button className="outline" onClick={handleGitHubLogin}>
@@ -69,7 +69,7 @@ function Login({ setPage, setUser }) {
           Sign up
         </button>
       </p>
-    </div>
+    </form>
   );
 }
 
