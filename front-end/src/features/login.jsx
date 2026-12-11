@@ -22,24 +22,6 @@ function Login({ setPage, setUser }) {
       setError(data.message);
     }
   }
-  // async function handleGitHubLogin() {
-  //   try {
-  //     const response = await fetch("/api/auth/github", {
-  //       method: "POST",
-  //     });
-  //     const data = await response.json();
-
-  //     if (!response.ok || !data.success) {
-  //       setError(data.message || "Could not sign in with GitHub.");
-  //       return;
-  //     }
-
-  //     setUser(data.user);
-  //     setPage("home");
-  //   } catch {
-  //     setError("Could not sign in with GitHub");
-  //   }
-  // }
 
   return (
     <div className="login">
