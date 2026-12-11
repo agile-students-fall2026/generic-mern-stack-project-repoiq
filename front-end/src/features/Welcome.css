@@ -19,8 +19,3 @@
   object-fit: contain;
   margin-bottom: 24px;
 }
-
-.btn-gray {
-  background-color: var(--primary);
-  color: white;
-}
