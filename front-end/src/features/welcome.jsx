@@ -9,7 +9,11 @@ function Welcome({ setPage }) {
 
       <h1>Understand any codebase faster</h1>
 
-      <img src={visualiser} className="welcome-visualiser" />
+      <img
+        src={visualiser}
+        className="welcome-visualiser"
+        alt="Map of files, functions, classes and APIs"
+      />
 
       <button className="outline" onClick={() => setPage("signup")}>
         Get Started

@@ -9,7 +9,8 @@ function Signup({ setPage, setUser, setRepositories }) {
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [error, setError] = useState("");
 
-  async function handleSignup() {
+  async function handleSignup(event) {
+    event.preventDefault();
     if (password !== confirmPassword) {
       setError("Passwords don't match.");
       return;
@@ -37,26 +38,8 @@ function Signup({ setPage, setUser, setRepositories }) {
     }
   }
 
-  // async function handleGitHubSignup() {
-  //   try {
-  //     const response = await fetch("/api/auth/github", { method: "POST" });
-  //     const data = await response.json();
-
-  //     if (!response.ok || !data.success) {
-  //       setError(data.message || "Could not sign in with GitHub.");
-  //       return;
-  //     }
-
-  //     setRepositories([]);
-  //     setUser(data.user);
-  //     setPage("home");
-  //   } catch {
-  //     setError("Could not sign in with GitHub.");
-  //   }
-  // }
-
   return (
-    <div className="signup">
+    <form className="signup" onSubmit={handleSignup}>
       <header className="add-header">
         <BackButton setPage={setPage} to="welcome" />
         <h1>Create an account</h1>
@@ -120,22 +103,17 @@ function Signup({ setPage, setUser, setRepositories }) {
 
       {error && <p className="add-error">{error}</p>}
 
-      <button className="primary" onClick={handleSignup}>
+      <button className="primary" type="submit">
         Sign Up
       </button>
 
-      {/* <p className="center">——— or continue with ———</p> */}
-      {/*      <button className="outline" onClick={handleGitHubSignup}>
-        Continue with GitHub
-      </button> */}
-
       <p className="center">
         Already have an account?{" "}
-        <span className="link" onClick={() => setPage("login")}>
+        <button type="button" onClick={() => setPage("login")}>
           Log in
-        </span>
+        </button>
       </p>
-    </div>
+    </form>
   );
 }
 
