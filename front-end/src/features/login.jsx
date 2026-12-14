@@ -9,7 +9,6 @@ function Login({ setPage, setUser }) {
   async function handleLogin(event) {
     event.preventDefault();
     setError("");
-    setLoading(true);
 
     try {
       const response = await fetch("/api/login", {
