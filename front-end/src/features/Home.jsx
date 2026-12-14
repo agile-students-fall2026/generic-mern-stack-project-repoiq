@@ -26,7 +26,9 @@ function Home({
           <User size={22} />
         </span>
       </div>
-      <h2>Good morning, {user?.name || "User"}</h2>
+      <h2>
+        {getGreeting()}, {user?.name || "User"}
+      </h2>
       <p>Explore your repositories and discover your codebase.</p>
       <input
         type="text"
