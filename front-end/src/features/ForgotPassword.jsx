@@ -15,20 +15,24 @@ function ForgotPassword({ setPage }) {
       return;
     }
 
-    const response = await fetch("/api/reset-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: email.trim(),
-        securityAnswer: securityAnswer,
-        newPassword: newPassword,
-      }),
-    });
-    const data = await response.json();
+    try {
+      const response = await fetch("/api/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          securityAnswer: securityAnswer,
+          newPassword: newPassword,
+        }),
+      });
+      const data = await response.json();
 
-    setMessage(data.message);
-    if (data.success) {
-      setIsReset(true);
+      setMessage(data.message);
+      if (data.success) {
+        setIsReset(true);
+      }
+    } catch {
+      setMessage("Couldn't reach the server. Please try again.");
     }
   }
 
