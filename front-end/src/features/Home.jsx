@@ -64,7 +64,7 @@ function Home({
                 <div>
                   <h4>{repo.name}</h4>
                   <p className="small">
-                    updated {new Date(repo.updated).toLocaleDateString()} ·
+                    updated {new Date(repo.updated).toLocaleDateString()} · ·
                     {repo.language}
                   </p>
                 </div>
