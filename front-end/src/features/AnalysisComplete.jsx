@@ -13,7 +13,7 @@ function AnalysisComplete({ setPage, analysis, removeCompletedRepository }) {
         <h1>Analysis Complete</h1>
       </header>
 
-      <p className="small">We successfully analysed your repository</p>
+      <p className="small">We successfully analyzed your repository</p>
 
       <div className="stats">
         <div>{analysis.repository.files} Files</div>
