@@ -20,7 +20,7 @@ function Home({
   return (
     <div className="home">
       <div className="home-header">
-        <img src={repoLogo} className="home-logo" />
+        <img src={repoLogo} className="home-logo" alt="RepoIQ logo" />
         <h1>RepoIQ</h1>
         <span className="link home-user" onClick={() => setPage("profile")}>
           <User size={22} />
