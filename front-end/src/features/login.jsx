@@ -28,6 +28,7 @@ function Login({ setPage, setUser }) {
     } catch {
       setError("Couldn't reach the server. Please try again.");
     }
+    setLoading(false);
   }
 
   return (
