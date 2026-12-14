@@ -8,7 +8,8 @@ function ForgotPassword({ setPage }) {
   const [message, setMessage] = useState("");
   const [isReset, setIsReset] = useState(false);
 
-  async function handleSubmit() {
+  async function handleSubmit(event) {
+    event.preventDefault();
     if (!email.trim() || !securityAnswer.trim() || !newPassword) {
       setMessage("Please fill in all fields.");
       return;
@@ -44,7 +45,7 @@ function ForgotPassword({ setPage }) {
   }
 
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <header className="add-header">
         <BackButton setPage={setPage} to="login" />
         <h1>Forgot password</h1>
@@ -72,7 +73,7 @@ function ForgotPassword({ setPage }) {
       />
       <p className="small">At least 8 characters with a number and a letter</p>
       {message && <p className="add-error">{message}</p>}
-      <button className="primary" onClick={handleSubmit}>
+      <button className="primary" type="submit">
         Reset password
       </button>
     </form>
