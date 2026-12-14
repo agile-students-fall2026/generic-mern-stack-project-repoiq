@@ -31,8 +31,12 @@ function Repositories({
 
       {visibleRepositories.length === 0 ? (
         <>
-          <h3>No Repositories Yet</h3>
-          <p className="intro">Add your first repository to get started.</p>
+          <h3>{search.trim() ? "No Matching Repositories" : "No Repositories Yet"}</h3>
+          <p className="intro">
+            {search.trim()
+              ? "Try searching for a different repository."
+              : "Add your first repository to get started."}
+          </p>
         </>
       ) : (
         <ul>
