@@ -44,7 +44,7 @@ function ForgotPassword({ setPage }) {
   }
 
   return (
-    <div>
+    <form>
       <header className="add-header">
         <BackButton setPage={setPage} to="login" />
         <h1>Forgot password</h1>
@@ -75,7 +75,7 @@ function ForgotPassword({ setPage }) {
       <button className="primary" onClick={handleSubmit}>
         Reset password
       </button>
-    </div>
+    </form>
   );
 }
 
