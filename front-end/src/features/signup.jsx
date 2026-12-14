@@ -11,33 +11,38 @@ function Signup({ setPage, setUser, setRepositories }) {
 
   async function handleSignup(event) {
     event.preventDefault();
+    setError("");
+
     if (password !== confirmPassword) {
       setError("Passwords don't match.");
       return;
     }
 
-    const response = await fetch("/api/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        password: password,
-        securityAnswer: securityAnswer,
-      }),
-    });
-    const data = await response.json();
+    try {
+      const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          password: password,
+          securityAnswer: securityAnswer,
+        }),
+      });
+      const data = await response.json();
 
-    if (response.ok && data.success && data.token && data.user) {
-      sessionStorage.setItem("token", data.token);
-      setRepositories([]);
-      setUser(data.user);
-      setPage("home");
-    } else {
-      setError(data.message);
+      if (response.ok && data.success && data.token && data.user) {
+        sessionStorage.setItem("token", data.token);
+        setRepositories([]);
+        setUser(data.user);
+        setPage("home");
+      } else {
+        setError(data.message);
+      }
+    } catch {
+      setError("Couldn't reach the server. Please try again.");
     }
   }
-
   return (
     <form className="signup" onSubmit={handleSignup}>
       <header className="add-header">
