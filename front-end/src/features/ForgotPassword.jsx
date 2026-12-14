@@ -55,7 +55,9 @@ function ForgotPassword({ setPage }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <p>Security question: What was the name of your first pet?</p>
+      <p className="small">
+        Security question: What was the name of your first pet?
+      </p>
       <input
         type="text"
         placeholder="Your answer"
@@ -68,7 +70,7 @@ function ForgotPassword({ setPage }) {
         value={newPassword}
         onChange={(e) => setNewPassword(e.target.value)}
       />
-      <p>At least 8 characters with a number and a letter</p>
+      <p className="small">At least 8 characters with a number and a letter</p>
       {message && <p className="add-error">{message}</p>}
       <button className="primary" onClick={handleSubmit}>
         Reset password
