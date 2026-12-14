@@ -9,6 +9,7 @@ function Login({ setPage, setUser }) {
   async function handleLogin(event) {
     event.preventDefault();
     setError("");
+    setLoading(true);
 
     try {
       const response = await fetch("/api/login", {
@@ -28,7 +29,6 @@ function Login({ setPage, setUser }) {
     } catch {
       setError("Couldn't reach the server. Please try again.");
     }
-    setLoading(false);
   }
 
   return (
