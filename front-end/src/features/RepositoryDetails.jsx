@@ -11,7 +11,10 @@ function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis, rem
     if (!selectedRepo?.id) return;
 
     authFetch(`/api/repositories/${selectedRepo.id}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load repository");
+        return res.json();
+      })
       .then((data) => setRepo(data))
       .catch((err) => console.error(err));
   }, [selectedRepo?.id]);
