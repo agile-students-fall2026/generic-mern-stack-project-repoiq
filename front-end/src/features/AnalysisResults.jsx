@@ -3,12 +3,7 @@ import NavBar from "./NavBar.jsx";
 import BackButton from "./BackButton.jsx";
 import { CodeXml } from "lucide-react";
 
-function AnalysisResults({
-  setPage,
-  selectedRepo,
-  analysis,
-  startAnalysis,
-}) {
+function AnalysisResults({ setPage, analysis, startAnalysis }) {
   if (!analysis) {
     return (
       <div className="analysis-results">
@@ -48,7 +43,7 @@ function AnalysisResults({
 
         <div className="analysis-info-row">
           <span>Status</span>
-          <span>{selectedRepo?.status || "Unknown"}</span>
+          <span>{repository.status || "Unknown"}</span>
         </div>
       </div>
 
