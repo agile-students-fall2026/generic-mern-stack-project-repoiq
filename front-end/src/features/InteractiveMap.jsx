@@ -177,6 +177,18 @@ function InteractiveMap({
         placeholder="Search in codebase..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+
+          const query = search.trim().toLowerCase();
+          if (!query) return;
+
+          const match = repoNodes.find((node) =>
+            node.name.toLowerCase().includes(query),
+          );
+
+          if (match) selectNode(match);
+        }}
       />
 
       <select
@@ -292,12 +304,13 @@ function InteractiveMap({
           <button onClick={() => setZoom(Math.max(0.2, zoom - 0.2))}>
             <Minus size={18} />
           </button>
-          <button 
+          <button
             onClick={() => {
               setZoom(1);
               setX(0);
               setY(0);
-            }}>
+            }}
+          >
             <RotateCcw size={18} />
           </button>
         </div>
