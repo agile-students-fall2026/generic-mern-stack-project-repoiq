@@ -106,9 +106,14 @@ function InteractiveMap({
       <div className="details">
         <h3>{selected.name}</h3>
         <p>Type: {selected.type}</p>
-        <p>File: {selected.path}</p>
-        <p>Used by: {(selected.usedBy || []).join(", ") || "None"}</p>
         {selected.startLine && <p>Line: {selected.startLine}</p>}
+        {selected.path && (
+          <p>{selected.type === "Folder" ? "Folder" : "Path"}: {selected.path}</p>
+        )}
+
+        {selected.type === "File" && (
+          <p>Imported by: {(selected.usedBy || []).join(", ") || "None"}</p>
+        )}
         {selected.code && <pre>{selected.code}</pre>}
         <button className="primary" onClick={() => onViewComponent(selected)}>
           View component details
