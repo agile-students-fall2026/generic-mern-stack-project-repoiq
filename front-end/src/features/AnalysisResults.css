@@ -15,12 +15,16 @@
   margin: 20px 0;
 }
 
+.analysis-summary,
+.analysis-metrics div {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f4f4f4;
+}
 
 .analysis-summary {
-  margin: 20px 0 30px;
-  padding: 15px;
-  border: 1px solid #888;
-  border-radius: 4px;
+  margin: 20px 0 24px;
+  padding: 16px;
 }
 
 .analysis-summary h3 {
@@ -41,8 +45,6 @@
 
 .analysis-metrics div {
   padding: 15px;
-  border: 1px solid #888;
-  border-radius: 4px;
 }
 
 .analysis-actions {
