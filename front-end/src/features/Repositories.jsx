@@ -31,7 +31,9 @@ function Repositories({
 
       {visibleRepositories.length === 0 ? (
         <>
-          <h3>{search.trim() ? "No Matching Repositories" : "No Repositories Yet"}</h3>
+          <h3>
+            {search.trim() ? "No Matching Repositories" : "No Repositories Yet"}
+          </h3>
           <p className="intro">
             {search.trim()
               ? "Try searching for a different repository."
