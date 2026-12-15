@@ -108,7 +108,9 @@ function InteractiveMap({
         <p>Type: {selected.type}</p>
         {selected.startLine && <p>Line: {selected.startLine}</p>}
         {selected.path && (
-          <p>{selected.type === "Folder" ? "Folder" : "Path"}: {selected.path}</p>
+          <p>
+            {selected.type === "Folder" ? "Folder" : "Path"}: {selected.path}
+          </p>
         )}
 
         {selected.type === "File" && (
