@@ -128,9 +128,7 @@ function App() {
   }
 
   function cancelAnalysis() {
-    stopAnalysis();
-    setAnalysisError("Analysis cancelled.");
-    setPage("analysis-error");
+    leaveAnalysis("add-repository");
   }
 
   async function startAnalysis(url) {
