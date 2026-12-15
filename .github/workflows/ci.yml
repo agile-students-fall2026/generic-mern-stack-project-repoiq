@@ -59,7 +59,7 @@ jobs:
 
   deploy:
     name: Deploy to Droplet
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cicd')
     needs: [frontend, backend]
     runs-on: ubuntu-latest
     concurrency:
@@ -91,6 +91,7 @@ jobs:
           docker save "repoiq:$GITHUB_SHA" | gzip | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DROPLET_USER@$DROPLET_HOST" 'gunzip | docker load'
 
       - name: Start application
+        if: github.ref == 'refs/heads/main'
         run: |
           set -eu
           current_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
@@ -136,4 +137,38 @@ jobs:
             exit 1
           fi
           docker rm repoiq-previous >/dev/null 2>&1 || true
+          REMOTE
+
+      - name: Test application on the Droplet
+        if: github.ref == 'refs/heads/cicd'
+        run: |
+          set -eu
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DROPLET_USER@$DROPLET_HOST" "bash -s -- $GITHUB_SHA" <<'REMOTE'
+          set -eu
+          name="repoiq-ci-test-$1"
+          image="repoiq:$1"
+          env_file=/root/generic-mern-stack-project-repoiq/back-end/.env
+          test -s "$env_file"
+          if docker container inspect "$name" >/dev/null 2>&1; then
+            echo 'Test container name is already in use.' >&2
+            exit 1
+          fi
+          cleanup() {
+            docker rm -f "$name" >/dev/null 2>&1 || true
+            docker image rm "$image" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker run -d --name "$name" --memory 160m --env-file "$env_file" -p 127.0.0.1:18080:3000 "$image" >/dev/null
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:18080/; then
+              echo 'Application responded successfully.'
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' "$name")" != true ]; then
+              break
+            fi
+            sleep 2
+          done
+          docker logs "$name"
+          exit 1
           REMOTE
