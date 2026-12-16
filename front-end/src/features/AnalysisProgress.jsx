@@ -84,7 +84,7 @@ function AnalysisProgress({
           </p>
         </div>
       </div>
-      <button type="button" onClick={cancelAnalysis}>
+      <button type="button" className="outline" onClick={cancelAnalysis}>
         Cancel Analysis
       </button>
       <NavBar setPage={setPage} />
