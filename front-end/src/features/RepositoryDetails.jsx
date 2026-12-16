@@ -4,7 +4,13 @@ import NavBar from "./NavBar.jsx";
 import { useState, useEffect } from "react";
 import { authFetch } from "../api.js";
 
-function RepositoryDetails({ setPage, selectedRepo, repoBack, startAnalysis, removeCompletedRepository }) {
+function RepositoryDetails({
+  setPage,
+  selectedRepo,
+  repoBack,
+  startAnalysis,
+  removeCompletedRepository,
+}) {
   const [repo, setRepo] = useState(null);
 
   useEffect(() => {

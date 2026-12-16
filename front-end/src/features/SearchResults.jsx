@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import BackButton from './BackButton.jsx';
-import NavBar from './NavBar.jsx';
+import { useState } from "react";
+import BackButton from "./BackButton.jsx";
+import NavBar from "./NavBar.jsx";
 
 function SearchResults({ setPage, setSelectedResult, analysis }) {
-  const [searchText, setSearchText] = useState(''); // store input text
-  const [selectedType, setSelectedType] = useState('All'); // store selected category
+  const [searchText, setSearchText] = useState(""); // store input text
+  const [selectedType, setSelectedType] = useState("All"); // store selected category
 
   // stores res matching search
   const filteredRes = [];
@@ -14,10 +14,10 @@ function SearchResults({ setPage, setSelectedResult, analysis }) {
 
   for (const result of repoNodes) {
     const matchesText =
-      result.name.toLowerCase().includes(query) || 
+      result.name.toLowerCase().includes(query) ||
       result.path.toLowerCase().includes(query);
 
-    const matchesType = selectedType === 'All' || result.type === selectedType;
+    const matchesType = selectedType === "All" || result.type === selectedType;
 
     if (matchesText && matchesType) {
       filteredRes.push(result);
@@ -41,34 +41,34 @@ function SearchResults({ setPage, setSelectedResult, analysis }) {
           onChange={(event) => setSearchText(event.target.value)}
         />
 
-        <button onClick={() => setSearchText('')}>Clear</button>
+        <button onClick={() => setSearchText("")}>Clear</button>
       </div>
 
       <div className="tabs">
         <button
-          onClick={() => setSelectedType('All')}
-          disabled={selectedType === 'All'}
+          onClick={() => setSelectedType("All")}
+          disabled={selectedType === "All"}
         >
           All
         </button>
 
         <button
-          onClick={() => setSelectedType('File')}
-          disabled={selectedType === 'File'}
+          onClick={() => setSelectedType("File")}
+          disabled={selectedType === "File"}
         >
           Files
         </button>
 
         <button
-          onClick={() => setSelectedType('Function')}
-          disabled={selectedType === 'Function'}
+          onClick={() => setSelectedType("Function")}
+          disabled={selectedType === "Function"}
         >
           Functions
         </button>
 
         <button
-          onClick={() => setSelectedType('Class')}
-          disabled={selectedType === 'Class'}
+          onClick={() => setSelectedType("Class")}
+          disabled={selectedType === "Class"}
         >
           Classes
         </button>
@@ -83,7 +83,7 @@ function SearchResults({ setPage, setSelectedResult, analysis }) {
               <button
                 onClick={() => {
                   setSelectedResult(result);
-                  setPage('searchresultdetails');
+                  setPage("searchresultdetails");
                 }}
               >
                 {result.name}

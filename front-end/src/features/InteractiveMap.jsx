@@ -106,9 +106,16 @@ function InteractiveMap({
       <div className="details">
         <h3>{selected.name}</h3>
         <p>Type: {selected.type}</p>
-        <p>File: {selected.path}</p>
-        <p>Used by: {(selected.usedBy || []).join(", ") || "None"}</p>
         {selected.startLine && <p>Line: {selected.startLine}</p>}
+        {selected.path && (
+          <p>
+            {selected.type === "Folder" ? "Folder" : "Path"}: {selected.path}
+          </p>
+        )}
+
+        {selected.type === "File" && (
+          <p>Imported by: {(selected.usedBy || []).join(", ") || "None"}</p>
+        )}
         {selected.code && <pre>{selected.code}</pre>}
         <button className="primary" onClick={() => onViewComponent(selected)}>
           View component details
@@ -177,6 +184,18 @@ function InteractiveMap({
         placeholder="Search in codebase..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+
+          const query = search.trim().toLowerCase();
+          if (!query) return;
+
+          const match = repoNodes.find((node) =>
+            node.name.toLowerCase().includes(query),
+          );
+
+          if (match) selectNode(match);
+        }}
       />
 
       <select
@@ -292,12 +311,13 @@ function InteractiveMap({
           <button onClick={() => setZoom(Math.max(0.2, zoom - 0.2))}>
             <Minus size={18} />
           </button>
-          <button 
+          <button
             onClick={() => {
               setZoom(1);
               setX(0);
               setY(0);
-            }}>
+            }}
+          >
             <RotateCcw size={18} />
           </button>
         </div>

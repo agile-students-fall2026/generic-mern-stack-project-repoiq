@@ -128,9 +128,7 @@ function App() {
   }
 
   function cancelAnalysis() {
-    stopAnalysis();
-    setAnalysisError("Analysis cancelled.");
-    setPage("analysis-error");
+    leaveAnalysis("add-repository");
   }
 
   async function startAnalysis(url) {
@@ -441,7 +439,14 @@ function App() {
   }
 
   if (page === "profile") {
-    return <Profile setPage={setPage} user={user} setUser={setUser} onLogout={handleLogout} />;
+    return (
+      <Profile
+        setPage={setPage}
+        user={user}
+        setUser={setUser}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   if (page === "forgot-password") {

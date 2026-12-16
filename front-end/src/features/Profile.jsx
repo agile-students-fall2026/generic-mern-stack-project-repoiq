@@ -21,7 +21,7 @@ function Profile({ setPage, user, setUser, onLogout }) {
   async function saveProfile(event) {
     event.preventDefault();
     setError("");
-    
+
     try {
       const response = await authFetch("/api/profile", {
         method: "PATCH",
@@ -30,7 +30,8 @@ function Profile({ setPage, user, setUser, onLogout }) {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Could not save profile.");
+      if (!response.ok)
+        throw new Error(data.message || "Could not save profile.");
 
       setProfile(data);
       setUser((previous) => ({ ...previous, name: data.name, bio: data.bio }));
@@ -67,7 +68,11 @@ function Profile({ setPage, user, setUser, onLogout }) {
                 onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
               />
             </label>
-            <button className="primary" type="submit" disabled={!draft.name.trim()}>
+            <button
+              className="primary"
+              type="submit"
+              disabled={!draft.name.trim()}
+            >
               Save
             </button>
             <button
@@ -91,14 +96,20 @@ function Profile({ setPage, user, setUser, onLogout }) {
               className="outline"
               type="button"
               disabled={!profile}
-              onClick={() => setDraft({ name: profile.name, bio: profile.bio || "" })}
+              onClick={() =>
+                setDraft({ name: profile.name, bio: profile.bio || "" })
+              }
             >
               Edit Profile
             </button>
           </>
         )}
 
-        {error && <p className="add-error" role="alert">{error}</p>}
+        {error && (
+          <p className="add-error" role="alert">
+            {error}
+          </p>
+        )}
       </div>
 
       <button type="button" className="primary" onClick={onLogout}>
