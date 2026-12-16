@@ -79,11 +79,12 @@ Then open `back-end/.env` and fill in the three values:
 
 - `MONGODB_URI` is the connection string for the team's MongoDB Atlas database. Ask the team on Discord for it.
 - `JWT_SECRET` is a long random string that the back end uses to sign login tokens. You can create one with this command:
-- `GITHUB_TOKEN` is a GitHub personal access token. It lets the back end make 5,000 GitHub requests an hour instead of 60, which large repositories need. Create one under [GitHub token settings](https://github.com/settings/tokens). It needs no extra permissions for public repositories.
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
+
+- `GITHUB_TOKEN` is a GitHub personal access token. It lets the back end make 5,000 GitHub requests an hour instead of 60, which large repositories need. Create one under [GitHub token settings](https://github.com/settings/tokens). It needs no extra permissions for public repositories.
 
 MongoDB Atlas only accepts connections from approved IP addresses, so ask a team member with Atlas access to add yours under **Network Access**.
 
