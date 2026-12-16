@@ -1,18 +1,20 @@
 # RepoIQ
 
-RepoIQ is a web app that helps developers manage and understand their codebases visually and easily. By showing the codebase as a map, including dependencies, parent-child relationships, and function definitions and calls, the app makes it easy to look up how your code works.
+RepoIQ is a web app that helps developers manage and understand their codebases visually and easily. By showing the codebase as a map of folders, files, functions, classes and the imports between them, the app makes it easy to look up how your code works.
 
 # Product Vision Statement
 
-For developers who have to work in large or unfamiliar codebases, RepoIQ turns a GitHub repo into a map you can actually explore. Instead of opening file after file to figure out where something is defined or what calls what, you can see how the files, functions, classes and API routes connect, search for what you need, and jump straight to the code.
+For developers who have to work in large or unfamiliar codebases, RepoIQ turns a GitHub repo into a map you can actually explore. Instead of opening file after file to figure out where something is defined or what calls what, you can see how the files, functions and classes connect, search for what you need, and jump straight to the code.
 
 # Some features in our MVP
 
-- **Codebase Visualization:** Displays codebases by turning GitHub repositories into maps of files, functions, classes and APIs.
+- **Codebase Visualization:** Displays codebases by turning GitHub repositories into maps of folders, files, functions and classes.
 - **Relationship Mapping:** Illustrates connections between components to show how code is structured.
-- **Search:** Has a search tool to locate files, functions and API endpoints.
+- **Search:** Has a search tool to locate files, functions and classes.
 - **Feature Discovery:** Allows developers to find where certain logic and features are implemented.
-- **Source Code Navigation:** Depending on a project and where the source code is hosted, links may lead directly to the project's source code.
+- **Source Code Navigation:** Links open the file on GitHub at the exact line where a function or class starts.
+
+RepoIQ currently reads JavaScript files only (`.js`, `.jsx`, `.mjs` and `.cjs`). Very large repositories are not supported yet.
 
 ---
 
@@ -44,7 +46,7 @@ Follow these steps to run RepoIQ on your own computer.
 ## Prerequisites
 
 - [Git](https://git-scm.com/downloads)
-- [Node.js](https://nodejs.org/) version 20 or newer, which also installs npm
+- [Node.js](https://nodejs.org/) version 22, which also installs npm
 
 ## Install
 
@@ -73,7 +75,7 @@ The back end needs a `back-end/.env` file to connect to the database. Copy the e
 cp back-end/.env.example back-end/.env
 ```
 
-Then open `back-end/.env` and fill in the two values:
+Then open `back-end/.env` and fill in the three values:
 
 - `MONGODB_URI` is the connection string for the team's MongoDB Atlas database. Ask the team on Discord for it.
 - `JWT_SECRET` is a long random string that the back end uses to sign login tokens. You can create one with this command:
@@ -81,6 +83,8 @@ Then open `back-end/.env` and fill in the two values:
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
+
+- `GITHUB_TOKEN` is a GitHub personal access token. It lets the back end make 5,000 GitHub requests an hour instead of 60, which large repositories need. Create one under [GitHub token settings](https://github.com/settings/tokens). It needs no extra permissions for public repositories.
 
 MongoDB Atlas only accepts connections from approved IP addresses, so ask a team member with Atlas access to add yours under **Network Access**.
 
@@ -133,3 +137,11 @@ To check the front-end code for lint errors, run this from the `front-end` folde
 ```bash
 npm run lint
 ```
+
+## Deployment
+
+RepoIQ is live at [http://138.197.145.242](http://138.197.145.242).
+
+Every push to `main` is built, tested and deployed automatically by GitHub Actions (see `.github/workflows/ci.yml`). The workflow builds a Docker image and runs it on our DigitalOcean server.
+
+The server reads its settings from `/root/generic-mern-stack-project-repoiq/back-end/.env`, which must contain the same three values as above.

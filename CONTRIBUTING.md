@@ -113,7 +113,7 @@ Reviewers should check correctness, readability, scope, documentation, and testi
    cd ../back-end && npm install
    ```
 
-4. Create `back-end/.env` from the example file and fill in `MONGODB_URI` and `JWT_SECRET`, as described in [Set Up the Environment](README.md#set-up-the-environment):
+4. Create `back-end/.env` from the example file and fill in `MONGODB_URI`, `JWT_SECRET` and `GITHUB_TOKEN`, as described in [Set Up the Environment](README.md#set-up-the-environment):
 
    ```bash
    cp back-end/.env.example back-end/.env
